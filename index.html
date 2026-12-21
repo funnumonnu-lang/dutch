@@ -537,7 +537,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
         <select class="dash-select" data-draw="mvpYear" aria-label="表彰の年度" data-source="mvp titles"></select>
       </label>
     </div>
-    <p class="bb-lead" id="mvp-lead"><span data-draw="mvpY">—</span>年のMVPは <b data-draw="mvpWin" data-source="awards" data-field="受賞者">—</b><span class="bb-votewrap">（<b data-draw="mvpWinVotes" data-source="mvpTally" data-field="票数">—</b>票／投票 <b data-draw="mvpWinTotal" data-source="mvpTally" data-field="投票数">—</b>票）</span>。<span class="bb-diffvote">投票の1位は <b data-draw="mvpTop" data-source="mvpTally" data-field="投票先">—</b>でしたが、表彰は賞状のとおりです。</span><span class="bb-tcountwrap">年間タイトルは <b data-draw="tCount" data-source="awards">—</b>部門。</span><span class="bb-note">MVPはチームメンバーの投票をもとに納会で表彰（賞状）、年間タイトルも納会での表彰です。</span></p>
+    <p class="bb-lead" id="mvp-lead"><span data-draw="mvpY">—</span>年のMVPは <b data-draw="mvpWin" data-source="awards" data-field="受賞者">—</b><span class="bb-votewrap">（<b data-draw="mvpWinVotes" data-source="mvpTally" data-field="票数">—</b>票／投票 <b data-draw="mvpWinTotal" data-source="mvpTally" data-field="投票数">—</b>票）</span>。<span class="bb-diffvote">投票の1位は <b data-draw="mvpTop" data-source="mvpTally" data-field="投票先">—</b>でしたが、賞状の表彰を採用しています。</span><span class="bb-tcountwrap">年間タイトルは <b data-draw="tCount" data-source="awards">—</b>部門。</span><span class="bb-note">MVPはチームメンバーの投票で決定（投票結果と賞状が違う年は賞状を採用）、年間タイトルは納会での表彰です。</span></p>
 
     <div class="bb-card bb-mb" id="titles-card" data-embeddable>
       <h2>この年の表彰</h2>
@@ -566,7 +566,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
 
     <div class="bb-card bb-mt" id="award-matrix-card" data-embeddable>
       <h2>歴代タイトル表</h2>
-      <p class="bb-sub">各年度の受賞者（1位）。MVPは賞状がある年は賞状、ほかの年は投票の結果です。</p>
+      <p class="bb-sub">各年度の受賞者（1位）。MVPは投票の結果です（投票結果と賞状が違う年は賞状を採用）。</p>
       <div class="bb-tablewrap bb-free">
         <table class="bb-table bb-matrix" id="award-matrix" data-source="awards">
           <thead data-draw="amHead"></thead>
@@ -586,7 +586,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
         <div class="bb-tablewrap bb-free">
           <table class="bb-table bb-mvphist" id="mvp-hist" data-source="awards" data-row-key="年度,受賞者">
             <thead><tr>
-              <th data-field="年度">年度</th><th data-field="受賞者">MVP</th><th data-field="記録">得票</th><th data-field="根拠">決め方</th>
+              <th data-field="年度">年度</th><th data-field="受賞者">MVP</th><th data-field="記録">得票</th>
             </tr></thead>
             <tbody data-draw="mvpHist"></tbody>
           </table>
@@ -605,7 +605,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
     <p>打率＝安打÷打数。出塁率＝（安打＋四球＋死球）÷（打数＋四球＋死球＋犠飛）。長打率＝塁打数÷打数。OPS＝出塁率＋長打率。打者タブのチームの率は、選手の成績を合計してから計算しています（チーム成績タブの打率はteams.oneの値で、少し異なることがあります）。</p>
     <p>防御率＝自責点×7÷投球回（7イニング換算、teams.oneと同じ）。WHIP＝（被安打＋与四球）÷投球回。奪三振率＝奪三振×7÷投球回。</p>
     <p>顔写真・背番号・ポジション・役職はteams.oneの選手名鑑から取り込んでいます（写真が未登録の選手は背番号を表示）。</p>
-    <p>年間タイトルは2016〜2019・2021・2023年の賞状と、2020・2022・2024・2025年の納会資料から取り込んでいます（賞品の金額は載せていません）。MVPは賞状（最優秀選手賞）がある年は賞状、ない年は投票の1位です。大会結果と大会別の勝敗は2025年の活動報告（2022〜2025年分）からです。</p>
+    <p>年間タイトルは2016〜2019・2021・2023年の賞状と、2020・2022・2024・2025年の納会資料から取り込んでいます（賞品の金額は載せていません）。MVPは基本的に投票の1位です。投票結果と賞状（最優秀選手賞）が違う年は賞状を採用し、投票データがない2016年は賞状にもとづきます。大会結果と大会別の勝敗は2025年の活動報告（2022〜2025年分）からです。</p>
     <p>MVPはチーム内のフォーム投票の結果です。成績表の名前（ひらがな）との対応は、投票名の読みから当てはめています。</p>
     <p>teams.one の dutch の打者成績・投手成績（規定未到達者を含む）とチーム成績を、不戦勝試合を含む設定で年度・試合属性ごとに取得したものです。元のページで省略表示されている選手名（「…」付き）はそのまま載せています。</p>
   </details>
@@ -1397,7 +1397,7 @@ dash.calc('mvpTally', {
 });
 dash.calc('mvpAllTime', {
   title: 'MVP通算得票',
-  description: '投票先ごとに全年度の票数を合計し、MVPを受賞した回数（賞状がある年は賞状、ほかは投票1位）を加えたもの。',
+  description: '投票先ごとに全年度の票数を合計し、MVPを受賞した回数（基本は投票1位、投票結果と賞状が違う年と投票がない年は賞状）を加えたもの。',
   inputs: ['mvp', 'titles'],
   fn: (mvp, titles) => {
     const byYear = new Map(), tot = new Map();
@@ -1409,10 +1409,16 @@ dash.calc('mvpAllTime', {
     const best = new Map();
     for (const [k, n] of byYear) { const y = k.split('|')[0]; best.set(y, Math.max(best.get(y) || 0, n)); }
     const wins = new Map();
-    const official = new Map();
-    for (const t of titles) if (t.カテゴリ === 'MVP' && t.受賞者) { if (!official.has(t.年度)) official.set(t.年度, []); official.get(t.年度).push(t.受賞者); }
-    for (const [k, n] of byYear) { const [y, name] = k.split('|'); if (!official.has(y) && n === best.get(y)) wins.set(name, (wins.get(name) || 0) + 1); }
-    for (const [, names] of official) names.forEach((name) => { wins.set(name, (wins.get(name) || 0) + 1); if (!tot.has(name)) tot.set(name, 0); });
+    const voteTop = new Map();
+    for (const [k, n] of byYear) { const [y, name] = k.split('|'); if (n === best.get(y)) { if (!voteTop.has(y)) voteTop.set(y, []); voteTop.get(y).push(name); } }
+    const cert = new Map();
+    for (const t of titles) if (t.カテゴリ === 'MVP' && t.受賞者) { if (!cert.has(t.年度)) cert.set(t.年度, []); cert.get(t.年度).push(t.受賞者); }
+    const years = new Set([...voteTop.keys(), ...cert.keys()]);
+    for (const y of years) {
+      const v = voteTop.get(y) || [], c = cert.get(y) || [];
+      const useCert = c.length && (!v.length || !c.every((n) => v.includes(n)));
+      (useCert ? c : v).forEach((name) => { wins.set(name, (wins.get(name) || 0) + 1); if (!tot.has(name)) tot.set(name, 0); });
+    }
     return [...tot.entries()].map(([name, n]) => ({投票先: name, 通算票数: n, MVP回数: wins.get(name) || 0}))
       .sort((a, b) => b.通算票数 - a.通算票数 || b.MVP回数 - a.MVP回数);
   }
@@ -1420,7 +1426,7 @@ dash.calc('mvpAllTime', {
 
 dash.calc('awards', {
   title: '表彰（MVP＋年間タイトル）',
-  description: 'MVP投票の1位と年間タイトル（2位・3位を含む）を1つにまとめ、対応表から成績表の選手名を付けたもの。',
+  description: 'MVP（基本は投票1位、投票結果と賞状が違う年と投票がない年は賞状）と年間タイトル（2位・3位を含む）を1つにまとめ、対応表から成績表の選手名を付けたもの。',
   inputs: ['mvp', 'titles', 'mvpMap'],
   fn: (mvp, titles, nameMap) => {
     const M = new Map(nameMap.map((r) => [r.投票先, r.選手]));
@@ -1429,17 +1435,23 @@ dash.calc('awards', {
     const best = new Map();
     for (const [k, n] of cnt) { const y = k.split('|')[0]; best.set(y, Math.max(best.get(y) || 0, n)); }
     const out = [];
-    const titleMvpYears = new Set(titles.filter((r) => r.カテゴリ === 'MVP').map((r) => r.年度));
-    for (const [k, n] of cnt) {
-      const [y, name] = k.split('|');
-      if (!titleMvpYears.has(y) && n === best.get(y)) out.push({年度: y, No: 0, カテゴリ: 'MVP', タイトル: 'MVP', 受賞者: name, 記録: `${n}票／${tot.get(y)}票`, 順位: 1, 選手: M.get(name) || null, 根拠: '投票', 賞状: ''});
+    const voteTop = new Map();
+    for (const [k, n] of cnt) { const [y, name] = k.split('|'); if (n === best.get(y)) { if (!voteTop.has(y)) voteTop.set(y, []); voteTop.get(y).push(name); } }
+    const cert = new Map();
+    for (const r of titles) if (r.カテゴリ === 'MVP' && r.受賞者) { if (!cert.has(r.年度)) cert.set(r.年度, []); cert.get(r.年度).push(r.受賞者); }
+    const years = new Set([...voteTop.keys(), ...cert.keys()]);
+    for (const y of years) {
+      const v = voteTop.get(y) || [], c = cert.get(y) || [];
+      const useCert = c.length && (!v.length || !c.every((n) => v.includes(n)));
+      (useCert ? c : v).forEach((name) => {
+        const n = cnt.get(y + '|' + name);
+        out.push({年度: y, No: 0, カテゴリ: 'MVP', タイトル: 'MVP', 受賞者: name, 記録: n ? `${n}票／${tot.get(y)}票` : '', 順位: 1, 選手: M.get(name) || null});
+      });
     }
     for (const r of titles) {
-      const isMvp = r.カテゴリ === 'MVP';
-      const v = isMvp ? cnt.get(r.年度 + '|' + r.受賞者) : null;
-      out.push({年度: r.年度, No: Number(r.No) || 0, カテゴリ: r.カテゴリ, タイトル: isMvp ? 'MVP' : r.タイトル, 受賞者: r.受賞者 || '',
-        記録: r.記録 || (isMvp && v ? `${v}票／${tot.get(r.年度)}票` : ''), 順位: Number(r.順位) || 1,
-        選手: r.受賞者 ? (M.get(r.受賞者) || null) : null, 根拠: isMvp ? '賞状' : '', 賞状: r.賞状 || ''});
+      if (r.カテゴリ === 'MVP') continue;
+      out.push({年度: r.年度, No: Number(r.No) || 0, カテゴリ: r.カテゴリ, タイトル: r.タイトル, 受賞者: r.受賞者 || '',
+        記録: r.記録 || '', 順位: Number(r.順位) || 1, 選手: r.受賞者 ? (M.get(r.受賞者) || null) : null});
     }
     return out;
   }
@@ -1589,7 +1601,7 @@ dash.calc('awards', {
       const tr = document.createElement('tr');
       tr.dataset.key = B.enc(r.年度) + ',' + B.enc(r.受賞者);
       if (r.年度 === curMY()) tr.className = 'bb-cur';
-      [r.年度, r.受賞者, r.記録 || '—', r.根拠].forEach((v, i) => {
+      [r.年度, r.受賞者, r.記録 || '—'].forEach((v, i) => {
         const td = document.createElement('td');
         if (i === 1 && r.選手) td.append(B.avatar(r.選手, 20));
         td.append(document.createTextNode(String(v)));
