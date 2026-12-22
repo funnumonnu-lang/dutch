@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>dutch 成績ダッシュボード（2015〜2026）</title>
 <style>
@@ -42,7 +42,7 @@ body{margin:0;background:#eaeaea;color:#222;font-size:14px}
 .bb-h1{font-weight:400;font-size:28px;line-height:1.3;margin:2px 0 0;letter-spacing:.02em}
 .bb-asof{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 
-.bb-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-bottom:4px solid var(--bb-ink)}
+.bb-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;border-bottom:4px solid var(--bb-ink)}
 .bb-tab{appearance:none;font:inherit;cursor:pointer;background:var(--bb-paper);color:var(--bb-ink);border:1px solid var(--bb-line);border-bottom:0;border-radius:0;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2;min-width:0}
 .bb-tab-en{font-family:var(--bb-num);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
 .bb-tab-ja{font-size:11px;color:var(--color-fg-muted)}
@@ -194,6 +194,49 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
 .bb-table tr.bb-click{cursor:pointer}
 .bb-table tbody tr.bb-sel td{background:color-mix(in srgb, var(--bb-paper) 84%, var(--bb-blue) 16%)}
 .bb-table tbody tr.bb-sel td:first-child{box-shadow:inset 4px 0 0 var(--bb-blue)}
+/* スタメン検討 */
+.bb-lu-step{border-top:1px solid var(--bb-line);padding:14px 0 6px}
+.bb-lu-step:first-child{border-top:0;padding-top:0}
+.bb-lu-h{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
+.bb-lu-no{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:var(--bb-ink);color:var(--color-bg);font-family:var(--bb-num);font-size:13px}
+.bb-lu-count{margin-left:auto;font-weight:400;font-size:12px;color:var(--color-fg-muted)}
+.bb-lu-sub{font-size:11px;color:var(--color-fg-muted);margin:2px 0 6px}
+.bb-lu-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.bb-lu-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 4px;border:1px solid var(--bb-line);background:var(--bb-paper);cursor:pointer;font-size:12px;user-select:none}
+.bb-lu-chip input{margin:0 2px 0 0}
+.bb-lu-chip .bb-av{margin:0}
+.bb-lu-chip.on{border-color:var(--bb-blue);background:color-mix(in srgb, var(--bb-paper) 85%, var(--bb-blue) 15%)}
+.bb-lu-chip-p{font-size:10px;padding:0 4px;background:var(--bb-beige);color:var(--color-fg-muted)}
+.bb-lu-more summary{cursor:pointer;font-size:12px;color:var(--color-fg-muted);margin:4px 0 8px}
+.bb-lu-guest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.bb-lu-input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--bb-line);background:var(--bb-paper);color:var(--bb-ink);min-width:180px}
+.bb-lu-x{border:0;background:none;cursor:pointer;color:var(--color-fg-muted);font-size:14px;padding:0 2px}
+.bb-lu-go{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bb-lu-dh{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.bb-btn{font:inherit;font-size:14px;padding:8px 18px;background:var(--bb-blue);color:#fff;border:1px solid var(--bb-blue);border-radius:4px;cursor:pointer}
+.bb-btn:disabled{opacity:.45;cursor:not-allowed}
+.bb-btn-sub{background:var(--bb-paper);color:var(--bb-ink);border-color:var(--bb-line);font-size:12px;padding:6px 12px}
+.bb-lu-hint{font-size:12px;color:var(--color-fg-muted)}
+.bb-lu-warn{font-size:12px;color:var(--color-bad);margin:4px 0}
+.bb-lu-table{display:flex;flex-direction:column}
+.bb-lu-row{display:grid;grid-template-columns:70px 96px minmax(170px,230px) 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bb-line)}
+.bb-lu-prow{background:var(--bb-beige);padding:6px 4px;margin-top:6px}
+.bb-lu-ord{display:flex;align-items:center;gap:3px;font-weight:700;font-size:12px}
+.bb-lu-slot{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;font-family:var(--bb-num);font-size:16px;font-weight:700}
+.bb-lu-mv{border:1px solid var(--bb-line);background:var(--bb-paper);cursor:pointer;font-size:10px;width:20px;height:20px;padding:0;color:var(--bb-ink)}
+.bb-lu-mv:disabled{opacity:.3;cursor:default}
+.bb-lu-pos{min-width:0;width:100%}
+.bb-lu-posfix,.bb-lu-inn{font-size:12px;font-weight:700}
+.bb-lu-who{display:flex;align-items:center;gap:6px;min-width:0}
+.bb-lu-who .bb-av{margin:0}
+.bb-lu-sel{min-width:0;width:100%}
+.bb-lu-why{display:flex;flex-direction:column;font-size:12px;line-height:1.5}
+.bb-lu-def{color:var(--color-fg-muted);font-size:11.5px}
+.bb-lu-bench{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.bb-lu-bc{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px 2px 3px;border:1px dashed var(--bb-line)}
+.bb-lu-bc .bb-av{margin:0}
+.bb-lu-text{width:100%;font:inherit;font-size:13px;padding:8px;border:1px solid var(--bb-line);background:var(--bb-paper);color:var(--bb-ink);margin:4px 0 6px;resize:vertical}
+@media (max-width:640px){.bb-lu-row{grid-template-columns:62px 1fr;grid-template-areas:"o p" "w w" "y y"}.bb-lu-row>.bb-lu-ord{grid-area:o}.bb-lu-row>:nth-child(2){grid-area:p}.bb-lu-row>.bb-lu-who{grid-area:w}.bb-lu-row>.bb-lu-why{grid-area:y}.bb-tab-ja{font-size:10px}}
 @media (max-width:520px){.bb-tab-en{font-size:13px}.bb-tile-v{font-size:24px}.bb-h1{font-size:22px}}
 @media print{.bb-tabs,.bb-filterbar{display:none}.bb-sec+.bb-sec{break-before:page}.bb-tablewrap{max-height:none}}
 </style>
@@ -214,6 +257,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
     <button class="bb-tab" role="tab" data-tab="pitching" aria-selected="false"><span class="bb-tab-en">Pitching</span><span class="bb-tab-ja">投手成績</span></button>
     <button class="bb-tab" role="tab" data-tab="team" aria-selected="false"><span class="bb-tab-en">Team</span><span class="bb-tab-ja">チーム成績</span></button>
     <button class="bb-tab" role="tab" data-tab="mvp" aria-selected="false"><span class="bb-tab-en">Awards</span><span class="bb-tab-ja">表彰・MVP</span></button>
+    <button class="bb-tab" role="tab" data-tab="lineup" aria-selected="false"><span class="bb-tab-en">Lineup</span><span class="bb-tab-ja">スタメン検討</span></button>
   </div>
 
   <div class="bb-filterbar" id="controls">
@@ -617,10 +661,20 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
     </div>
   </section>
 
+  <!-- ===================== スタメン検討 ===================== -->
+  <section class="bb-sec" id="lineup" role="tabpanel" aria-label="スタメン検討" hidden>
+    <p class="bb-lead" id="lu-lead">参加予定者を選んで「スタメン案を作る」を押すと、直近2年（2025〜26年）の成績と、試合結果の守備位置の実績からスタメンと継投案を出します。案を出したあとも、打順（▲▼）・守備位置・選手をその場で変更できます。</p>
+    <div class="bb-card" id="lu-card">
+      <h2>スタメン検討</h2>
+      <div class="bb-lu" id="lu" data-draw="lineup" data-source="batting pitchStats roster"></div>
+    </div>
+  </section>
+
   <details class="bb-details" id="defs">
     <summary>指標の説明とデータについて</summary>
     <p>打率＝安打÷打数。出塁率＝（安打＋四球＋死球）÷（打数＋四球＋死球＋犠飛）。長打率＝塁打数÷打数。OPS＝出塁率＋長打率。打者タブのチームの率は、選手の成績を合計してから計算しています（チーム成績タブの打率はteams.oneの値で、少し異なることがあります）。</p>
     <p>防御率＝自責点×7÷投球回（7イニング換算、teams.oneと同じ）。WHIP＝（被安打＋与四球）÷投球回。奪三振率＝奪三振×7÷投球回。与四球率＝与四球×7÷投球回。</p>
+    <p>スタメン検討は、直近2年（2025〜26年）の打撃成績を通算で補正した値で打順を、試合結果の先発守備位置の回数（直近は2倍）で守備を、直近の防御率と投球回で投手を決めています。助っ人は平均的な打力として扱います。</p>
     <p>選手プロフィールのキャッチコピーは、受賞歴・通算成績・守備位置・出場年からルールにもとづいて自動で付けています（例：通算盗塁がチーム最多なら「韋駄天」）。</p>
     <p>顔写真・背番号・ポジション・役職はteams.oneの選手名鑑から取り込んでいます（写真が未登録の選手は背番号を表示）。守備位置は試合結果（全117試合）の先発時の守備位置を数えたもので、数字は試合数です（途中出場・守備交代は含みません）。</p>
     <p>年間タイトルは2016〜2019・2021・2023年の賞状と、2020・2022・2024・2025年の納会資料から取り込んでいます（賞品の金額は載せていません）。MVPは基本的に投票の1位です。投票結果と賞状（最優秀選手賞）が違う年は賞状を採用し、投票データがない2016年は賞状にもとづきます。大会結果と大会別の勝敗は2025年の活動報告（2022〜2025年分）からです。</p>
@@ -745,9 +799,10 @@ window.BB = (() => {
     batting: ['bProf','leadAvg','leadDiff','topAvgName','topAvg','topHrName','topHr','tile','tileD','rank','scatter','tbl','player','playerTrend','ptbl'],
     pitching: ['pProf','pLeadEra','pLeadWhip','pTopWName','pTopW','pTopKName','pTopK','ptile','ptileD','pRank','pScatter','pTbl','pPlayer','pPlayerTrend','pPtbl'],
     team: ['tLbl','tVal','wl','runs','tnTbl','tTbl','teamTrend','pTeamTrend'],
+    lineup: ['lineup'],
     mvp: ['tCount','titles','amHead','amBody','awardRank','mvpYear','mvpY','mvpWin','mvpWinVotes','mvpWinTotal','mvpTop','mvpBars','mvpStats','mvpComments','mvpHist','mvpAll']
   };
-  const ALL_NAMES = [...SHARED, ...TAB_NAMES.batting, ...TAB_NAMES.pitching, ...TAB_NAMES.team, ...TAB_NAMES.mvp];
+  const ALL_NAMES = [...SHARED, ...TAB_NAMES.batting, ...TAB_NAMES.pitching, ...TAB_NAMES.team, ...TAB_NAMES.mvp, ...TAB_NAMES.lineup];
   /* 開いているタブの描画だけを、次のフレームでまとめて1回だけ描き直す */
   let queued = null, raf = 0;
   function redraw(names, now) {
@@ -1900,13 +1955,399 @@ dash.calc('awards', {
 </script>
 
 <script>
+/* ---------- スタメン検討タブ ---------- */
+(() => {
+  const B = window.BB, st = B.st;
+  st.lu = {sel: new Set(), dh: true, guests: [], plan: null, showAll: false};
+  const FULL = {投: '投手', 捕: '捕手', 一: '一塁', 二: '二塁', 三: '三塁', 遊: '遊撃', 左: '左翼', 中: '中堅', 右: '右翼', DH: 'DH'};
+  const SHORT = Object.fromEntries(Object.entries(FULL).map(([k, v]) => [v, k]));
+  const FIELD = ['捕', '一', '二', '三', '遊', '左', '中', '右'];
+  const POSW = {捕: 1.6, 遊: 1.4, 二: 1.2, 中: 1.2, 三: 1.0, 一: 0.6, 左: 0.7, 右: 0.7};
+  const ADJ = {遊: {二: 0.6, 三: 0.5}, 二: {遊: 0.5, 一: 0.4, 三: 0.3}, 三: {一: 0.4, 遊: 0.3, 二: 0.3}, 一: {三: 0.3}, 中: {左: 0.8, 右: 0.8}, 左: {右: 0.7, 中: 0.5}, 右: {左: 0.7, 中: 0.5}};
+  const RECENT = ['2025', '2026'];
+  const parsePos = (s) => { const o = {}; (s || '').split('・').forEach((x) => { const m = x.match(/^(.+?)(\d+)$/); if (m) o[m[1]] = +m[2]; }); return o; };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  /* --- 選手ごとの指標（直近2年を重視し、通算で補正） --- */
+  let cache = null, cacheKey = '';
+  function model() {
+    const a = B.all(), p = B.pall(), r = dash.data('roster');
+    if (!a || !p || r.status !== 'ok' || !Array.isArray(r.data)) return null;
+    const key = a.length + '|' + p.length + '|' + r.data.length;
+    if (cache && key === cacheKey) return cache;
+    const M = new Map();
+    const get = (l) => {
+      if (!M.has(l)) M.set(l, {label: l, car: null, pcar: null, rec: {打席: 0, 打数: 0, 安打: 0, 四球: 0, 死球: 0, 犠飛: 0, 塁打数: 0, 盗塁: 0, 本塁打: 0, 打点: 0},
+        prec: {アウト数: 0, 自責点: 0, 奪三振: 0, 与四球: 0}, prof: null, posT: {}, posR: {}, last: 0});
+      return M.get(l);
+    };
+    for (const row of a) {
+      if (row.試合属性 !== '全試合') continue;
+      const m = get(row.選手);
+      if (row.年度 === '通算') m.car = row;
+      else { if (row.打席 > 0) m.last = Math.max(m.last, +row.年度); if (RECENT.includes(row.年度)) for (const k in m.rec) m.rec[k] += row[k] || 0; }
+    }
+    for (const row of p) {
+      if (row.試合属性 !== '全試合') continue;
+      const m = get(row.選手);
+      if (row.年度 === '通算') m.pcar = row;
+      else { if (row.アウト数 > 0) m.last = Math.max(m.last, +row.年度); if (RECENT.includes(row.年度)) for (const k in m.prec) m.prec[k] += row[k] || 0; }
+    }
+    for (const pr of r.data) { const m = get(pr.選手); m.prof = pr; m.posT = parsePos(pr.守備内訳); m.posR = parsePos(pr.直近の守備); }
+    for (const m of M.values()) derive(m);
+    cache = M; cacheKey = key;
+    return M;
+  }
+  function derive(m) {
+    const rc = m.rec, c = m.car, cPA = c ? c.打席 : 0;
+    const obpD = rc.打数 + rc.四球 + rc.死球 + rc.犠飛;
+    const rOBP = obpD ? (rc.安打 + rc.四球 + rc.死球) / obpD : null, rSLG = rc.打数 ? rc.塁打数 / rc.打数 : null, rAVG = rc.打数 ? rc.安打 / rc.打数 : null;
+    const blend = (rv, rn, cv, def) => {
+      const cn = Math.min(cPA, 60);
+      const base = cn > 0 && cv != null ? (cv * cn + def * 10) / (cn + 10) : def;
+      return rn > 0 && rv != null ? (rv * rn + base * 25) / (rn + 25) : base;
+    };
+    m.obp = blend(rOBP, obpD, c && c.出塁率, 0.33);
+    m.slg = blend(rSLG, rc.打数, c && c.長打率, 0.28);
+    m.avg = blend(rAVG, rc.打数, c && c.打率, 0.22);
+    m.ops = m.obp + m.slg;
+    const sbN = rc.盗塁 + (c ? c.盗塁 : 0) * 0.5, paN = rc.打席 + cPA * 0.5;
+    m.sbRate = paN ? sbN / paN : 0;
+    m.useRec = rc.打席 >= 8;
+    m.shown = m.useRec ? {obp: rOBP, slg: rSLG, avg: rAVG, sb: rc.盗塁, hr: rc.本塁打, rbi: rc.打点, ops: (rOBP || 0) + (rSLG || 0), tag: '直近'}
+      : c ? {obp: c.出塁率, slg: c.長打率, avg: c.打率, sb: c.盗塁, hr: c.本塁打, rbi: c.打点, ops: c.OPS, tag: '通算'} : null;
+    const pr = m.prec, pc = m.pcar;
+    const rIP = pr.アウト数 / 3, cIP = pc ? pc.アウト数 / 3 : 0;
+    const rERA = rIP ? pr.自責点 * 7 / rIP : null, cERA = cIP ? pc.自責点 * 7 / cIP : null;
+    if (rIP + cIP >= 3) {
+      const base = cERA != null ? (cERA * Math.min(cIP, 40) + 6 * 8) / (Math.min(cIP, 40) + 8) : 6;
+      m.era = rIP ? (rERA * rIP + base * 8) / (rIP + 8) : base;
+      m.pitchScore = -m.era + Math.log1p(rIP * 2 + cIP) * 0.6;
+      m.pshown = rIP >= 3 ? {era: rERA, ip: pr.アウト数, k: pr.奪三振, tag: '直近'} : {era: cERA, ip: pc.アウト数, k: pc.奪三振, tag: '通算'};
+    } else m.pitchScore = null;
+  }
+  function guestModel(g) {
+    const m = {label: '助っ人 ' + g.name, guest: true, prof: null, posT: {}, posR: {}, obp: 0.36, slg: 0.36, avg: 0.27, ops: 0.72, sbRate: 0.05, pitchScore: null, shown: null, fixPos: g.pos || '', fixSlot: g.slot ? +g.slot : 0, last: 2026};
+    if (g.pos === '投') { m.pitchScore = -4; m.pshown = null; }
+    return m;
+  }
+  const ipText = (outs) => `${Math.floor(outs / 3)}回${outs % 3 ? (outs % 3) + '/3' : ''}`;
+
+  /* --- 守備の適性（先発した回数。直近は2倍。近いポジションの経験も一部加算） --- */
+  function defScore(m, pos) {
+    if (pos === 'DH' || pos === '投') return 0;
+    if (m.guest) return m.fixPos === pos ? 8 : 3;
+    const raw = (q) => (m.posR[FULL[q]] || 0) * 2 + (m.posT[FULL[q]] || 0);
+    let s = raw(pos);
+    for (const q of Object.keys(ADJ)) if (ADJ[q][pos]) s = Math.max(s, raw(q) * ADJ[q][pos]);
+    let v = Math.min(10, Math.sqrt(s) * 2.2);
+    const cat = m.prof ? m.prof.ポジション : '';
+    if (v < 2) {
+      if (cat === '内野手' && ['一', '二', '三', '遊'].includes(pos)) v = 2;
+      else if (cat === '外野手' && ['左', '中', '右'].includes(pos)) v = 2;
+      else if (cat === '捕手' && pos === '捕') v = 3;
+    }
+    return v;
+  }
+  function util(m, pos) {
+    const fix = m.fixPos === pos ? 100 : (m.fixPos ? -50 : 0);
+    if (pos === 'DH') return m.ops * 8 + Math.min(2, (m.posT.DH || 0) * 0.4) - Math.max(...FIELD.map((p) => defScore(m, p))) * 0.3 + fix;
+    return defScore(m, pos) * POSW[pos] * 1.5 + m.ops * 8 + fix;
+  }
+
+  /* --- スタメン案を作る --- */
+  function generate() {
+    const M = model(); if (!M) return;
+    const people = [...st.lu.sel].map((l) => M.get(l)).filter(Boolean).concat(st.lu.guests.map(guestModel));
+    const plan = {rows: [], pitcher: null, stages: [], warn: []};
+    if (!people.length) { st.lu.plan = null; return; }
+    // 先発投手
+    const pitchers = people.filter((m) => m.pitchScore != null || m.fixPos === '投');
+    let starter = people.find((m) => m.fixPos === '投') || pitchers.slice().sort((a, b) => b.pitchScore - a.pitchScore)[0];
+    if (!starter) { starter = people.slice().sort((a, b) => a.ops - b.ops)[0]; plan.warn.push('投手の経験がある人がいないため、仮に投手を置いています。'); }
+    const field = people.filter((m) => m !== starter);
+    const slots = ['捕', '遊', '二', '中', '三', '一', '右', '左'];
+    if (st.lu.dh) slots.push('DH');
+    const A = {};
+    const used = new Set();
+    for (const pos of slots) {
+      let best = null, bv = -1e9;
+      for (const m of field) { if (used.has(m)) continue; const v = util(m, pos); if (v > bv) { bv = v; best = m; } }
+      if (best) { A[pos] = best; used.add(best); }
+    }
+    for (let it = 0, imp = true; imp && it < 80; it++) {
+      imp = false;
+      const ps = Object.keys(A);
+      for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+        const a = ps[i], b = ps[j];
+        if (util(A[b], a) + util(A[a], b) > util(A[a], a) + util(A[b], b) + 1e-6) { const t = A[a]; A[a] = A[b]; A[b] = t; imp = true; }
+      }
+      for (const pos of ps) for (const m of field) {
+        if (Object.values(A).includes(m)) continue;
+        if (util(m, pos) > util(A[pos], pos) + 1e-6) { A[pos] = m; imp = true; }
+      }
+    }
+    const missing = slots.filter((s) => !A[s]);
+    if (missing.length) plan.warn.push(`人数が足りないため、${missing.map((s) => FULL[s]).join('・')}が空いています。`);
+    // 打順
+    const batters = Object.entries(A).map(([pos, m]) => ({m, pos}));
+    if (!st.lu.dh) batters.push({m: starter, pos: '投'});
+    else plan.pitcher = starter.label;
+    const res = new Array(Math.min(9, batters.length)).fill(null);
+    const pool = batters.slice();
+    pool.filter((b) => b.m.fixSlot && b.m.fixSlot <= res.length).forEach((b) => { if (!res[b.m.fixSlot - 1]) { res[b.m.fixSlot - 1] = b; pool.splice(pool.indexOf(b), 1); } });
+    if (!st.lu.dh && res.length === 9 && !res[8]) { const pb = pool.find((b) => b.pos === '投'); if (pb) { res[8] = pb; pool.splice(pool.indexOf(pb), 1); } }
+    const take = (s, f) => { if (s >= res.length || res[s] || !pool.length) return; let b = pool[0], bv = -1e9; for (const x of pool) { const v = f(x.m); if (v > bv) { bv = v; b = x; } } res[s] = b; pool.splice(pool.indexOf(b), 1); };
+    take(3, (m) => m.slg * 1.2 + m.obp * 0.5);
+    take(0, (m) => m.obp * 2 + m.sbRate * 3);
+    take(2, (m) => m.ops);
+    take(1, (m) => m.obp * 1.5 + m.avg * 0.5 + m.sbRate);
+    take(4, (m) => m.slg + m.obp * 0.3);
+    for (let s = 5; s < res.length; s++) take(s, (m) => m.ops);
+    for (let s = 0; s < res.length; s++) if (!res[s] && pool.length) res[s] = pool.shift();
+    plan.rows = res.filter(Boolean).map((b) => ({label: b.m.label, pos: b.pos}));
+    // 継投
+    const rel = people.filter((m) => m !== starter && m.pitchScore != null).sort((a, b) => b.pitchScore - a.pitchScore).slice(0, 2);
+    const seq = [starter, ...rel];
+    const spans = seq.length === 1 ? ['1〜7回'] : seq.length === 2 ? ['1〜4回', '5〜7回'] : ['1〜3回', '4〜5回', '6〜7回'];
+    plan.stages = seq.map((m, i) => ({label: m.label, inn: spans[i]}));
+    plan.people = people.map((m) => m.label);
+    st.lu.plan = plan;
+  }
+
+  /* --- 理由 --- */
+  function batReason(m, slot, pos) {
+    if (pos === '投' && slot === 9) return '投手（DHなし）';
+    const s = m.shown;
+    if (!s) return m.guest ? '助っ人' : '打撃データが少ない';
+    const t = `（${s.tag}）`;
+    const o = B.rate(s.obp), g = B.rate(s.slg);
+    switch (slot) {
+      case 1: return `出塁率${o}${s.sb ? '・盗塁' + s.sb : ''}で切り込み隊長${t}`;
+      case 2: return `出塁率${o}・打率${B.rate(s.avg)}でつなぐ${t}`;
+      case 3: return `OPS ${B.rate(s.ops)}の打線の軸${t}`;
+      case 4: return `長打率${g}${s.hr ? '・本塁打' + s.hr : ''}で走者を返す${t}`;
+      case 5: return `長打率${g}・打点${s.rbi}の勝負強さ${t}`;
+      default: return `OPS ${B.rate(s.ops)}${s.sb >= 3 ? '・足も使える' : ''}${t}`;
+    }
+  }
+  function defReason(m, pos) {
+    if (pos === 'DH') return '守備につかず打撃に専念';
+    if (pos === '投') return '';
+    if (m.guest) return m.fixPos === pos ? '希望ポジション' : '助っ人';
+    const n = m.posT[FULL[pos]] || 0, r = m.posR[FULL[pos]] || 0;
+    if (n) return `${FULL[pos]}で先発${n}試合${r ? `（直近${r}）` : ''}`;
+    const sim = Object.keys(ADJ).filter((q) => ADJ[q][pos] && (m.posT[FULL[q]] || 0) > 0).map((q) => FULL[q]);
+    if (sim.length) return `${FULL[pos]}は未経験。${sim.join('・')}の経験を生かす`;
+    return m.prof ? `登録は${m.prof.ポジション}。ほかに適任がいないため` : 'ほかに適任がいないため';
+  }
+  function pitchReason(m) {
+    if (!m) return '';
+    if (m.guest) return '助っ人';
+    const s = m.pshown;
+    if (!s) return '投手のデータなし';
+    return `防御率${B.dec2(s.era)}・${ipText(s.ip)}・奪三振${s.k}（${s.tag}）`;
+  }
+
+  /* --- 編集操作 --- */
+  const redraw = () => dash.draw('lineup');
+  function swapRows(i, j) { const R = st.lu.plan.rows; if (j < 0 || j >= R.length) return; [R[i], R[j]] = [R[j], R[i]]; redraw(); }
+  function setPlayer(i, label) {
+    const P = st.lu.plan, R = P.rows, k = R.findIndex((r) => r.label === label);
+    if (k >= 0) { const t = R[i].label; R[i].label = R[k].label; R[k].label = t; }
+    else if (P.pitcher === label) { P.pitcher = R[i].label; R[i].label = label; }
+    else R[i].label = label;
+    redraw();
+  }
+  function setPos(i, pos) {
+    const R = st.lu.plan.rows, k = R.findIndex((r) => r.pos === pos);
+    if (k >= 0 && k !== i) R[k].pos = R[i].pos;
+    R[i].pos = pos; redraw();
+  }
+  function setPitcher(label) {
+    const P = st.lu.plan, k = P.rows.findIndex((r) => r.label === label);
+    if (k >= 0) P.rows[k].label = P.pitcher;
+    P.pitcher = label;
+    if (P.stages[0]) P.stages[0].label = label;
+    redraw();
+  }
+
+  /* --- 画面 --- */
+  function personSelect(cur, people, onChange, allowNone) {
+    const s = el('select', 'dash-select bb-lu-sel');
+    if (allowNone) s.append(new Option('（なし）', ''));
+    people.forEach((l) => s.append(new Option(l.replace(/^助っ人 /, '助っ人：'), l)));
+    s.value = cur || '';
+    s.onchange = () => onChange(s.value);
+    return s;
+  }
+  function render(root) {
+    const M = model();
+    root.replaceChildren();
+    if (!M) { root.append(el('p', 'bb-msg', '—')); return; }
+    const lu = st.lu;
+    /* 1. 参加予定者 */
+    const sec1 = el('div', 'bb-lu-step');
+    const h1 = el('div', 'bb-lu-h'); h1.append(el('span', 'bb-lu-no', '1'), el('span', null, '参加予定者を選ぶ'), el('span', 'bb-lu-count', `選択中 ${lu.sel.size + lu.guests.length}人`));
+    sec1.append(h1);
+    const all = [...M.values()].filter((m) => m.prof || m.car || m.pcar);
+    const active = all.filter((m) => m.last >= 2025).sort((a, b) => (b.rec.打席 + b.prec.アウト数 / 3) - (a.rec.打席 + a.prec.アウト数 / 3));
+    const others = all.filter((m) => m.last < 2025 && (m.car || m.pcar)).sort((a, b) => b.last - a.last || (b.car ? b.car.打席 : 0) - (a.car ? a.car.打席 : 0));
+    const chip = (m) => {
+      const lab = el('label', 'bb-lu-chip' + (lu.sel.has(m.label) ? ' on' : ''));
+      const cb = el('input'); cb.type = 'checkbox'; cb.checked = lu.sel.has(m.label);
+      cb.onchange = () => { if (cb.checked) lu.sel.add(m.label); else lu.sel.delete(m.label); redraw(); };
+      const main = m.prof && m.prof.主な守備 ? SHORT[m.prof.主な守備] || m.prof.主な守備 : '';
+      lab.append(cb, B.avatar(m.label, 22), el('span', 'bb-lu-chip-n', m.label), main ? el('span', 'bb-lu-chip-p', main) : '');
+      return lab;
+    };
+    const g1 = el('div', 'bb-lu-chips'); active.forEach((m) => g1.append(chip(m)));
+    sec1.append(el('div', 'bb-lu-sub', '2025〜26年に出場した選手（出場が多い順）'), g1);
+    const det = el('details', 'bb-lu-more'); det.open = lu.showAll;
+    det.ontoggle = () => { lu.showAll = det.open; };
+    det.append(el('summary', null, `それ以外の選手（${others.length}人）`));
+    const g2 = el('div', 'bb-lu-chips'); others.forEach((m) => g2.append(chip(m))); det.append(g2);
+    sec1.append(det);
+    // 助っ人
+    const gw = el('div', 'bb-lu-guest');
+    const gi = el('input', 'bb-lu-input'); gi.placeholder = '助っ人の名前（例：エスコ）';
+    const gp = el('select', 'dash-select'); gp.append(new Option('守備：おまかせ', '')); ['投', ...FIELD].forEach((p) => gp.append(new Option('守備：' + FULL[p], p)));
+    const gs = el('select', 'dash-select'); gs.append(new Option('打順：おまかせ', '')); for (let i = 1; i <= 9; i++) gs.append(new Option(`打順：${i}番に固定`, String(i)));
+    const gb = el('button', 'bb-btn bb-btn-sub', '助っ人を追加');
+    gb.onclick = () => { const n = gi.value.trim(); if (!n) return; lu.guests.push({name: n.slice(0, 20), pos: gp.value, slot: gs.value}); redraw(); };
+    gw.append(gi, gp, gs, gb);
+    sec1.append(gw);
+    if (lu.guests.length) {
+      const gl = el('div', 'bb-lu-chips');
+      lu.guests.forEach((g, i) => {
+        const c = el('span', 'bb-lu-chip on'); c.append(el('span', 'bb-lu-chip-n', '助っ人：' + g.name + (g.pos ? `（${FULL[g.pos]}）` : '') + (g.slot ? `・${g.slot}番固定` : '')));
+        const x = el('button', 'bb-lu-x', '×'); x.title = '外す'; x.onclick = () => { lu.guests.splice(i, 1); redraw(); }; c.append(x); gl.append(c);
+      });
+      sec1.append(gl);
+    }
+    root.append(sec1);
+    /* 2. 作る */
+    const sec2 = el('div', 'bb-lu-step bb-lu-go');
+    const dh = el('label', 'bb-lu-dh'); const dcb = el('input'); dcb.type = 'checkbox'; dcb.checked = lu.dh; dcb.onchange = () => { lu.dh = dcb.checked; }; dh.append(dcb, el('span', null, 'DH（指名打者）を使う'));
+    const go = el('button', 'bb-btn', lu.plan ? 'スタメン案を作り直す' : 'スタメン案を作る');
+    go.disabled = lu.sel.size + lu.guests.length < 2;
+    go.onclick = () => { generate(); redraw(); requestAnimationFrame(() => { const r = document.getElementById('lu-result'); if (r) r.scrollIntoView({behavior: 'smooth', block: 'start'}); }); };
+    const clr = el('button', 'bb-btn bb-btn-sub', '選択をすべて外す'); clr.onclick = () => { lu.sel.clear(); lu.guests = []; lu.plan = null; redraw(); };
+    sec2.append(dh, go, clr);
+    root.append(sec2);
+    /* 3. 結果 */
+    const P = lu.plan;
+    if (!P) { root.append(el('p', 'bb-lu-hint', '9人以上（DHありなら10人以上）選ぶと、全ポジションが埋まります。助っ人は守備位置や打順を固定できます。')); return; }
+    const get = (l) => M.get(l) || (l && l.startsWith('助っ人 ') ? guestModel(lu.guests.find((g) => '助っ人 ' + g.name === l) || {name: l.slice(4)}) : null);
+    const people = P.people.filter((l) => M.has(l) || lu.guests.some((g) => '助っ人 ' + g.name === l));
+    const sec3 = el('div', 'bb-lu-step'); sec3.id = 'lu-result';
+    const h3 = el('div', 'bb-lu-h'); h3.append(el('span', 'bb-lu-no', '2'), el('span', null, 'スタメン案（その場で変更できます）'));
+    sec3.append(h3);
+    P.warn.forEach((w) => sec3.append(el('p', 'bb-lu-warn', w)));
+    const tbl = el('div', 'bb-lu-table');
+    P.rows.forEach((r, i) => {
+      const m = get(r.label);
+      const row = el('div', 'bb-lu-row');
+      const ord = el('div', 'bb-lu-ord'); ord.append(el('span', 'bb-lu-slot', String(i + 1)));
+      const up = el('button', 'bb-lu-mv', '▲'); up.title = '打順を上げる'; up.disabled = i === 0; up.onclick = () => swapRows(i, i - 1);
+      const dn = el('button', 'bb-lu-mv', '▼'); dn.title = '打順を下げる'; dn.disabled = i === P.rows.length - 1; dn.onclick = () => swapRows(i, i + 1);
+      ord.append(up, dn);
+      const ps = el('select', 'dash-select bb-lu-pos');
+      [...(st.lu.dh ? [] : ['投']), ...FIELD, ...(st.lu.dh ? ['DH'] : [])].forEach((p) => ps.append(new Option(FULL[p], p)));
+      ps.value = r.pos; ps.onchange = () => setPos(i, ps.value);
+      const who = el('div', 'bb-lu-who'); who.append(B.avatar(r.label, 30), personSelect(r.label, people, (v) => setPlayer(i, v)));
+      const why = el('div', 'bb-lu-why');
+      if (m) { why.append(el('span', null, batReason(m, i + 1, r.pos))); const d = defReason(m, r.pos); if (d) why.append(el('span', 'bb-lu-def', d)); }
+      row.append(ord, ps, who, why);
+      tbl.append(row);
+    });
+    sec3.append(tbl);
+    const usedSet = new Set(P.rows.map((r) => r.label));
+    if (st.lu.dh) {
+      const pr = el('div', 'bb-lu-row bb-lu-prow');
+      const ord = el('div', 'bb-lu-ord'); ord.append(el('span', 'bb-lu-slot', '投'));
+      const who = el('div', 'bb-lu-who'); who.append(B.avatar(P.pitcher, 30), personSelect(P.pitcher, people, (v) => setPitcher(v)));
+      pr.append(ord, el('div', 'bb-lu-posfix', '先発投手'), who, el('div', 'bb-lu-why', pitchReason(get(P.pitcher))));
+      sec3.append(pr);
+      usedSet.add(P.pitcher);
+    }
+    const dup = FIELD.filter((p) => P.rows.filter((r) => r.pos === p).length !== 1);
+    if (!st.lu.dh && P.rows.filter((r) => r.pos === '投').length !== 1) dup.push('投');
+    if (P.rows.length >= 9 && dup.length) sec3.append(el('p', 'bb-lu-warn', `守備位置の重複・空きがあります：${dup.map((p) => FULL[p]).join('・')}`));
+    const bench = people.filter((l) => !usedSet.has(l));
+    if (bench.length) {
+      const bw = el('div', 'bb-lu-bench'); bw.append(el('span', 'bb-lu-sub', '控え'));
+      bench.forEach((l) => { const c = el('span', 'bb-lu-bc'); c.append(B.avatar(l, 20), el('span', null, l.replace(/^助っ人 /, '助っ人：') + (P.stages.some((s) => s.label === l) ? '（継投で登板）' : ''))); bw.append(c); });
+      sec3.append(bw);
+    }
+    root.append(sec3);
+    /* 4. 継投 */
+    const sec4 = el('div', 'bb-lu-step');
+    const h4 = el('div', 'bb-lu-h'); h4.append(el('span', 'bb-lu-no', '3'), el('span', null, '継投案（7イニング想定）'));
+    sec4.append(h4);
+    const pitchPeople = people.filter((l) => { const m = get(l); return m && (m.pitchScore != null || m.fixPos === '投'); });
+    if (P.stages.length < 3) P.stages.push(...Array.from({length: 3 - P.stages.length}, () => ({label: '', inn: ''})));
+    const spans = (n) => n <= 1 ? ['1〜7回'] : n === 2 ? ['1〜4回', '5〜7回'] : ['1〜3回', '4〜5回', '6〜7回'];
+    const act = P.stages.filter((s) => s.label);
+    const sp = spans(act.length);
+    let ai = 0;
+    P.stages.forEach((s, i) => {
+      const row = el('div', 'bb-lu-row bb-lu-pitch');
+      const inn = s.label ? sp[ai++] : '';
+      row.append(el('div', 'bb-lu-ord', i === 0 ? '先発' : `${i + 1}番手`), el('div', 'bb-lu-inn', inn || '—'));
+      const who = el('div', 'bb-lu-who');
+      if (s.label) who.append(B.avatar(s.label, 26));
+      who.append(personSelect(s.label, pitchPeople.length ? Array.from(new Set([...pitchPeople, ...(s.label ? [s.label] : [])])) : people, (v) => {
+        s.label = v;
+        if (i === 0 && v) { if (st.lu.dh) { if (P.pitcher !== v) setPitcher(v); return; } }
+        redraw();
+      }, i > 0));
+      const m = get(s.label);
+      const why = el('div', 'bb-lu-why');
+      if (m) {
+        why.append(el('span', null, pitchReason(m)));
+        const rowIdx = P.rows.findIndex((r) => r.label === s.label && r.pos !== '投');
+        if (i > 0 && rowIdx >= 0) {
+          const pos = P.rows[rowIdx].pos;
+          why.append(el('span', 'bb-lu-def', `登板までは${FULL[pos]}。`));
+          const prev = get(P.stages[i - 1] && P.stages[i - 1].label);
+          if (prev && pos !== 'DH' && defScore(prev, pos) >= 3) why.append(el('span', 'bb-lu-def', `前の投手（${prev.label.replace(/^\d+\s/, '')}）は降板後に${FULL[pos]}へ回せます`));
+        }
+      }
+      row.append(who, why);
+      sec4.append(row);
+    });
+    root.append(sec4);
+    /* 5. コピー */
+    const lines = P.rows.map((r, i) => `${i + 1}. ${r.label.replace(/^\d+\s/, '').replace(/^助っ人 /, '')}（${FULL[r.pos]}）`);
+    if (st.lu.dh && P.pitcher) lines.push(`投. ${P.pitcher.replace(/^\d+\s/, '')}`);
+    const relay = P.stages.filter((s) => s.label);
+    if (relay.length) lines.push('継投：' + relay.map((s, k) => `${s.label.replace(/^\d+\s/, '').replace(/^助っ人 /, '')}（${sp[k]}）`).join(' → '));
+    if (bench.length) lines.push('控え：' + bench.map((l) => l.replace(/^\d+\s/, '').replace(/^助っ人 /, '')).join('、'));
+    const sec5 = el('div', 'bb-lu-step');
+    const h5 = el('div', 'bb-lu-h'); h5.append(el('span', 'bb-lu-no', '4'), el('span', null, 'テキストでコピー（LINEなどに貼り付け）'));
+    const ta = el('textarea', 'bb-lu-text'); ta.readOnly = true; ta.value = lines.join('\n'); ta.rows = Math.min(14, lines.length + 1);
+    ta.onfocus = () => ta.select();
+    const cp = el('button', 'bb-btn bb-btn-sub', 'コピー');
+    cp.onclick = async () => { ta.select(); try { await navigator.clipboard.writeText(ta.value); cp.textContent = 'コピーしました'; } catch (e) { try { document.execCommand('copy'); cp.textContent = 'コピーしました'; } catch (e2) { cp.textContent = '選択して手動でコピーしてください'; } } };
+    sec5.append(h5, ta, cp);
+    root.append(sec5);
+  }
+  dash.draw('lineup', (root) => {
+    root.classList.toggle('dash-skeleton', dash.data('batting').status === 'loading');
+    render(root);
+  });
+})();
+</script>
+
+<script>
 /* ---------- 操作 ---------- */
 (() => {
   const B = window.BB, st = B.st;
   document.querySelectorAll('.bb-sw[data-ci]').forEach((e) => { e.style.background = B.PAL[Number(e.dataset.ci) || 0]; });
   document.querySelectorAll('.bb-sw.bb-muted').forEach((e) => { e.style.background = 'var(--cds-chart-muted)'; });
 
-  const TABS = ['batting', 'pitching', 'team', 'mvp'];
+  const TABS = ['batting', 'pitching', 'team', 'mvp', 'lineup'];
   function openTab(name, link) {
     if (!TABS.includes(name)) name = 'batting';
     st.tab = name;
@@ -1917,7 +2358,7 @@ dash.calc('awards', {
       b.tabIndex = on ? 0 : -1;
     });
     document.querySelectorAll('.bb-yearctl').forEach((e) => { e.hidden = name === 'team'; });
-    document.querySelectorAll('.bb-filterbar').forEach((e) => { e.hidden = name === 'mvp'; });
+    document.querySelectorAll('.bb-filterbar').forEach((e) => { e.hidden = name === 'mvp' || name === 'lineup'; });
     if (link) dash.setLink(name);
     B.redraw();
   }
