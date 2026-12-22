@@ -147,6 +147,7 @@ body{margin:0;background:#eaeaea;color:#222;font-size:14px}
 .bb-table th.bb-note-h,.bb-tn th:nth-child(2){text-align:left}
 .bb-tt-subrec{margin-left:auto;font-family:var(--bb-num);font-weight:700}
 .bb-tt-msg{font-size:11.5px;line-height:1.6;color:var(--color-fg-muted);padding:0 10px 8px;font-family:"Hiragino Mincho ProN","Yu Mincho",var(--font-anthropic-serif),serif}
+.bb-quad text{fill:var(--color-fg-muted);font-family:inherit;font-size:11px}
 .bb-tt-none{justify-content:center;padding:14px;font-size:12px;color:var(--color-fg-muted);background:transparent;border-style:dashed;grid-column:span 2}
 .bb-matrix td,.bb-matrix th{text-align:left;vertical-align:top}
 .bb-matrix td{font-family:inherit;font-weight:700;font-size:12px}
@@ -351,7 +352,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
     <p class="bb-lead" id="p-lead"><span data-draw="lbl">—</span>のチーム防御率は <b data-draw="pLeadEra" data-source="pteam" data-field="防御率">—</b>、WHIPは <b data-draw="pLeadWhip" data-source="pteam" data-field="WHIP">—</b>。最多勝は <b data-draw="pTopWName" data-source="pitchStats" data-field="選手">—</b><span class="bb-pwwrap">（<b data-draw="pTopW" data-source="pitchStats" data-field="勝">—</b>勝）</span>、奪三振トップは <b data-draw="pTopKName" data-source="pitchStats" data-field="選手">—</b><span class="bb-pkwrap">（<b data-draw="pTopK" data-source="pitchStats" data-field="奪三振">—</b>）</span>。<span class="bb-note">防御率は7イニング換算。</span></p>
 
     <div class="bb-controls bb-tight">
-      <label class="bb-ctl">最低投球回（ランキング）
+      <label class="bb-ctl">最低投球回（ランキング・散布図）
         <select class="dash-select bb-minip" aria-label="最低投球回">
           <option value="0">制限なし</option>
           <option value="3">3回以上</option>
@@ -421,7 +422,11 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
         <p class="bb-sub">上位15人。投球回が「最低投球回」以上の投手のみ。</p>
         <div class="bb-chart dash-skeleton" id="p-rank" data-draw="pRank" data-source="pitchStats"></div>
       </div>
-      
+      <div class="bb-card" id="p-scatter-card" data-embeddable>
+        <h2>奪三振率 × 与四球率</h2>
+        <p class="bb-sub">右上ほど「三振が取れて四球が少ない」投手。円の大きさは投球回、点線はチーム平均。名前は投球回の多い投手（重なる場合は省略）。どちらも7イニングあたり。</p>
+        <div class="bb-chart dash-skeleton" id="p-scatter" data-draw="pScatter" data-source="pitchStats pteam"></div>
+      </div>
     </div>
 
     <div class="bb-card" id="p-table-card" data-embeddable>
@@ -608,7 +613,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
   <details class="bb-details" id="defs">
     <summary>指標の説明とデータについて</summary>
     <p>打率＝安打÷打数。出塁率＝（安打＋四球＋死球）÷（打数＋四球＋死球＋犠飛）。長打率＝塁打数÷打数。OPS＝出塁率＋長打率。打者タブのチームの率は、選手の成績を合計してから計算しています（チーム成績タブの打率はteams.oneの値で、少し異なることがあります）。</p>
-    <p>防御率＝自責点×7÷投球回（7イニング換算、teams.oneと同じ）。WHIP＝（被安打＋与四球）÷投球回。奪三振率＝奪三振×7÷投球回。</p>
+    <p>防御率＝自責点×7÷投球回（7イニング換算、teams.oneと同じ）。WHIP＝（被安打＋与四球）÷投球回。奪三振率＝奪三振×7÷投球回。与四球率＝与四球×7÷投球回。</p>
     <p>顔写真・背番号・ポジション・役職はteams.oneの選手名鑑から取り込んでいます（写真が未登録の選手は背番号を表示）。</p>
     <p>年間タイトルは2016〜2019・2021・2023年の賞状と、2020・2022・2024・2025年の納会資料から取り込んでいます（賞品の金額は載せていません）。MVPは基本的に投票の1位です。投票結果と賞状（最優秀選手賞）が違う年は賞状を採用し、投票データがない2016年は賞状にもとづきます。大会結果と大会別の勝敗は2025年の活動報告（2022〜2025年分）からです。</p>
     <p>MVPはチーム内のフォーム投票の結果です。成績表の名前（ひらがな）との対応は、投票名の読みから当てはめています。</p>
@@ -730,7 +735,7 @@ window.BB = (() => {
   const SHARED = ['lbl', 'year'];
   const TAB_NAMES = {
     batting: ['bProf','leadAvg','leadDiff','topAvgName','topAvg','topHrName','topHr','tile','tileD','rank','scatter','tbl','player','playerTrend','ptbl'],
-    pitching: ['pProf','pLeadEra','pLeadWhip','pTopWName','pTopW','pTopKName','pTopK','ptile','ptileD','pRank','pTbl','pPlayer','pPlayerTrend','pPtbl'],
+    pitching: ['pProf','pLeadEra','pLeadWhip','pTopWName','pTopW','pTopKName','pTopK','ptile','ptileD','pRank','pScatter','pTbl','pPlayer','pPlayerTrend','pPtbl'],
     team: ['tLbl','tVal','wl','runs','tnTbl','tTbl','teamTrend','pTeamTrend'],
     mvp: ['tCount','titles','amHead','amBody','awardRank','mvpYear','mvpY','mvpWin','mvpWinVotes','mvpWinTotal','mvpTop','mvpBars','mvpStats','mvpComments','mvpHist','mvpAll']
   };
@@ -858,7 +863,7 @@ dash.calc('team', {
 
 dash.calc('pitchStats', {
   title: '投手成績（WHIP・奪三振率を追加）',
-  description: '各投手の行に、投球回（小数）、WHIP、7イニングあたりの奪三振率を加えたもの。防御率はteams.oneの値。',
+  description: '各投手の行に、投球回（小数）、WHIP、7イニングあたりの奪三振率・与四球率を加えたもの。防御率はteams.oneの値。',
   inputs: ['pitching'],
   fn: (pitching) => pitching.map((r) => {
     const n = (k) => Number(r[k]) || 0;
@@ -872,14 +877,15 @@ dash.calc('pitchStats', {
       完投: n('完投'), 完封: n('完封'), 被安打: n('被安打'), 被本塁打: n('被本塁打'), 奪三振: n('奪三振'),
       与四球: n('与四球'), 与死球: n('与死球'), 暴投: n('暴投'),
       WHIP: ip ? r2((n('被安打') + n('与四球')) / ip) : null,
-      奪三振率: ip ? r2(n('奪三振') * 7 / ip) : null
+      奪三振率: ip ? r2(n('奪三振') * 7 / ip) : null,
+      与四球率: ip ? r2(n('与四球') * 7 / ip) : null
     };
   })
 });
 
 dash.calc('pteam', {
   title: 'チーム投手合計（年度×試合属性）',
-  description: '年度と試合属性の組み合わせごとに全投手の成績を合計し、防御率（7イニング換算）・WHIPと防御率の前年差を計算したもの。',
+  description: '年度と試合属性の組み合わせごとに全投手の成績を合計し、防御率（7イニング換算）・WHIP・奪三振率・与四球率と防御率の前年差を計算したもの。',
   inputs: ['pitching'],
   fn: (pitching) => {
     const C = ['アウト数','自責点','失点','被安打','与四球','与死球','奪三振','勝','敗','セーブ'];
@@ -896,7 +902,9 @@ dash.calc('pteam', {
       return {...t,
         投球回: `${Math.floor(t.アウト数 / 3)}回${t.アウト数 % 3}/3`,
         防御率: ip ? r2(t.自責点 * 7 / ip) : null,
-        WHIP: ip ? r2((t.被安打 + t.与四球) / ip) : null};
+        WHIP: ip ? r2((t.被安打 + t.与四球) / ip) : null,
+        奪三振率: ip ? r2(t.奪三振 * 7 / ip) : null,
+        与四球率: ip ? r2(t.与四球 * 7 / ip) : null};
     });
     const byKey = new Map(out.map((t) => [t.区分, t]));
     for (const t of out) {
@@ -1177,6 +1185,57 @@ window.BBC = (() => {
   });
 
   const ASC = new Set(['防御率', 'WHIP']);
+  dash.draw('pScatter', (el) => {
+    if (!B.status(el, 'pitchStats')) return;
+    const data = B.prows().filter((r) => r.アウト数 > 0 && r.投球回数 >= st.minip && r.奪三振率 != null && r.与四球率 != null);
+    el.replaceChildren();
+    if (!data.length) { B.msg(el, 'この条件に当てはまる投手はいません。'); return; }
+    const team = B.pteamRow();
+    const W = Math.max(280, el.clientWidth), H = 320, mg = {t: 14, r: 16, b: 34, l: 54};
+    const xMax = Math.max(7, d3.max(data, (d) => d.奪三振率) * 1.08, team && team.奪三振率 ? team.奪三振率 * 1.1 : 0);
+    const yMax = Math.max(7, d3.max(data, (d) => d.与四球率) * 1.08, team && team.与四球率 ? team.与四球率 * 1.1 : 0);
+    const x = d3.scaleLinear().domain([0, xMax]).nice().range([mg.l, W - mg.r]);
+    const y = d3.scaleLinear().domain([0, yMax]).nice().range([mg.t, H - mg.b]);
+    const r = d3.scaleSqrt().domain([0, d3.max(data, (d) => d.投球回数)]).range([3, 12]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', `${B.label()}の投手の奪三振率と与四球率の散布図（${data.length}人）`);
+    svg.append('g').attr('class', 'bb-gridl').attr('transform', `translate(0,${H - mg.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 80))).tickFormat(d3.format('.0f')).tickSize(-(H - mg.t - mg.b)));
+    svg.append('g').attr('class', 'bb-gridl').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.0f')).tickSize(-(W - mg.l - mg.r)));
+    if (team && team.奪三振率 != null && team.与四球率 != null) {
+      const ref = svg.append('g').style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+      ref.append('line').attr('x1', x(team.奪三振率)).attr('x2', x(team.奪三振率)).attr('y1', mg.t).attr('y2', H - mg.b);
+      ref.append('line').attr('x1', mg.l).attr('x2', W - mg.r).attr('y1', y(team.与四球率)).attr('y2', y(team.与四球率));
+      svg.append('text').attr('x', x(team.奪三振率) + 4).attr('y', H - mg.b - 6).text('チーム平均');
+    }
+    const q = svg.append('g').attr('class', 'bb-quad');
+    q.append('text').attr('x', W - mg.r - 4).attr('y', mg.t + 14).attr('text-anchor', 'end').text('三振も取れて四球も少ない');
+    q.append('text').attr('x', mg.l + 6).attr('y', mg.t + 14).text('制球型');
+    q.append('text').attr('x', W - mg.r - 4).attr('y', H - mg.b - 20).attr('text-anchor', 'end').text('力で押すが四球も多い');
+    svg.append('text').attr('x', W - mg.r).attr('y', H - 4).attr('text-anchor', 'end').text('奪三振率 →');
+    svg.append('text').attr('transform', `translate(14,${(mg.t + H - mg.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('↑ 与四球率が低い（制球が良い）');
+    const tp = B.tip(el);
+    svg.append('g').selectAll('circle').data(data.slice().sort((a, b) => b.投球回数 - a.投球回数)).join('circle')
+      .attr('cx', (d) => x(d.奪三振率)).attr('cy', (d) => y(d.与四球率)).attr('r', (d) => r(d.投球回数))
+      .style('fill', B.PAL[1]).style('fill-opacity', 0.55).style('stroke', B.PAL[1])
+      .on('pointerenter pointermove', (ev, d) => {
+        const [px, py] = d3.pointer(ev, el);
+        tp.show(d.選手, [`奪三振率 ${B.dec2(d.奪三振率)}　与四球率 ${B.dec2(d.与四球率)}`, `防御率 ${B.dec2(d.防御率)}　WHIP ${B.dec2(d.WHIP)}`, `投球回 ${d.投球回}`], px, py);
+      })
+      .on('pointerleave', () => tp.hide());
+    const placed = [];
+    const top = data.slice().sort((a, b) => b.投球回数 - a.投球回数).filter((d) => {
+      if (placed.length >= 6) return false;
+      const px = x(d.奪三振率), py = y(d.与四球率);
+      if (placed.some((q) => Math.abs(q[0] - px) < 60 && Math.abs(q[1] - py) < 14)) return false;
+      placed.push([px, py]); return true;
+    });
+    svg.append('g').selectAll('text').data(top).join('text')
+      .attr('x', (d) => x(d.奪三振率) + r(d.投球回数) + 3).attr('y', (d) => y(d.与四球率) + 4)
+      .attr('text-anchor', (d) => x(d.奪三振率) > W - 90 ? 'end' : 'start')
+      .attr('dx', (d) => x(d.奪三振率) > W - 90 ? -2 * r(d.投球回数) - 6 : 0)
+      .style('fill', 'var(--color-fg)').text((d) => d.選手.replace(/^\d+\s/, ''));
+  });
+
   dash.draw('pRank', (el) => {
     if (!B.status(el, 'pitchStats')) return;
     const m = st.pm, asc = ASC.has(m);
@@ -1762,7 +1821,7 @@ dash.calc('awards', {
   document.querySelectorAll('.bb-type').forEach((s) => s.addEventListener('change', () => { st.g = s.value; B.redraw(); }));
   document.querySelectorAll('.bb-minpa').forEach((s) => s.addEventListener('change', () => { st.minpa = Number(s.value) || 0; B.redraw(['topAvgName', 'topAvg', 'topHrName', 'topHr', 'rank', 'scatter']); }));
   document.querySelectorAll('.bb-metric').forEach((s) => s.addEventListener('change', () => { st.m = s.value; B.redraw(['rank']); }));
-  document.querySelectorAll('.bb-minip').forEach((s) => s.addEventListener('change', () => { st.minip = Number(s.value) || 0; B.redraw(['pRank']); }));
+  document.querySelectorAll('.bb-minip').forEach((s) => s.addEventListener('change', () => { st.minip = Number(s.value) || 0; B.redraw(['pRank', 'pScatter']); }));
   document.querySelectorAll('.bb-pmetric').forEach((s) => s.addEventListener('change', () => { st.pm = s.value; B.redraw(['pRank']); }));
 
   document.querySelectorAll('table.bb-sortable').forEach((table) => {
