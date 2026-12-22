@@ -182,6 +182,11 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
 .bb-prof-meta{font-size:12px;color:var(--color-fg-muted)}
 .bb-prof-pos{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:4px;font-size:11.5px;color:var(--color-fg-muted)}
 .bb-pos-main{background:var(--bb-blue);color:#fff;font-weight:700;padding:1px 8px}
+.bb-catch{margin:2px 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.bb-catch-t{font-family:"Hiragino Mincho ProN","Yu Mincho",var(--font-anthropic-serif),serif;font-size:17px;font-weight:700;color:var(--bb-ink);letter-spacing:.04em}
+.bb-catch-b{font-size:11px;color:var(--color-fg-muted)}
+.bb-catch-tags{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px}
+.bb-catch-tag{font-size:11px;padding:1px 7px;border:1px solid var(--bb-line);background:var(--bb-paper);color:var(--color-fg-muted);border-radius:999px}
 .bb-prof-role{display:inline-block;margin-top:4px;font-size:11px;background:var(--bb-ink);color:var(--color-bg);padding:1px 7px}
 .bb-ms-head{display:flex;align-items:center;gap:12px}
 .bb-ms-head .bb-av{margin:0}
@@ -334,7 +339,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
             <select class="dash-select" data-draw="player" aria-label="打者" data-source="batting"></select>
           </label>
         </div>
-        <div class="bb-prof" id="b-prof" data-draw="bProf" data-source="roster awards"></div>
+        <div class="bb-prof" id="b-prof" data-draw="bProf" data-source="roster awards batting pitchStats"></div>
         <div class="bb-legend"><span><i class="bb-sw" data-ci="0"></i>打率</span><span><i class="bb-sw" data-ci="1"></i>出塁率</span><span><i class="bb-sw" data-ci="2"></i>長打率</span></div>
         <div class="bb-chart bb-short dash-skeleton" id="player-trend" data-draw="playerTrend" data-source="batting"></div>
         <div class="bb-tablewrap bb-free">
@@ -451,7 +456,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
           <select class="dash-select" data-draw="pPlayer" aria-label="投手" data-source="pitchStats"></select>
         </label>
       </div>
-      <div class="bb-prof" id="p-prof" data-draw="pProf" data-source="roster awards"></div>
+      <div class="bb-prof" id="p-prof" data-draw="pProf" data-source="roster awards batting pitchStats"></div>
       <div class="bb-legend"><span><i class="bb-sw" data-ci="0"></i>防御率</span><span><i class="bb-sw" data-ci="1"></i>WHIP</span></div>
       <div class="bb-chart bb-short dash-skeleton" id="p-player-trend" data-draw="pPlayerTrend" data-source="pitchStats"></div>
       <div class="bb-tablewrap bb-free">
@@ -616,6 +621,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
     <summary>指標の説明とデータについて</summary>
     <p>打率＝安打÷打数。出塁率＝（安打＋四球＋死球）÷（打数＋四球＋死球＋犠飛）。長打率＝塁打数÷打数。OPS＝出塁率＋長打率。打者タブのチームの率は、選手の成績を合計してから計算しています（チーム成績タブの打率はteams.oneの値で、少し異なることがあります）。</p>
     <p>防御率＝自責点×7÷投球回（7イニング換算、teams.oneと同じ）。WHIP＝（被安打＋与四球）÷投球回。奪三振率＝奪三振×7÷投球回。与四球率＝与四球×7÷投球回。</p>
+    <p>選手プロフィールのキャッチコピーは、受賞歴・通算成績・守備位置・出場年からルールにもとづいて自動で付けています（例：通算盗塁がチーム最多なら「ダッチの韋駄天」）。</p>
     <p>顔写真・背番号・ポジション・役職はteams.oneの選手名鑑から取り込んでいます（写真が未登録の選手は背番号を表示）。守備位置は試合結果（全117試合）の先発時の守備位置を数えたもので、数字は試合数です（途中出場・守備交代は含みません）。</p>
     <p>年間タイトルは2016〜2019・2021・2023年の賞状と、2020・2022・2024・2025年の納会資料から取り込んでいます（賞品の金額は載せていません）。MVPは基本的に投票の1位です。投票結果と賞状（最優秀選手賞）が違う年は賞状を採用し、投票データがない2016年は賞状にもとづきます。大会結果と大会別の勝敗は2025年の活動報告（2022〜2025年分）からです。</p>
     <p>MVPはチーム内のフォーム投票の結果です。成績表の名前（ひらがな）との対応は、投票名の読みから当てはめています。</p>
@@ -806,6 +812,90 @@ window.BB = (() => {
     if (d.status !== 'ok' || !Array.isArray(d.data)) return [];
     return d.data.filter((a) => a.選手 === label && a.順位 === 1).sort((x, y) => y.年度 - x.年度 || x.No - y.No);
   }
+  /* ---- キャッチコピー（受賞歴・成績・守備から自動で作る） ---- */
+  const POSNAME = {捕手: 'キャッチャー', 一塁: 'ファースト', 二塁: 'セカンド', 三塁: 'サード', 遊撃: 'ショート', 左翼: 'レフト', 中堅: 'センター', 右翼: 'ライト', 投手: 'ピッチャー'};
+  let ccKey = null, ccCache = new Map(), ccCtx = null;
+  function ccContext() {
+    const a = all(), p = pall();
+    const aw = dash.data('awards'), ro = dash.data('roster');
+    const key = [a && a.length, p && p.length, aw.status === 'ok' && aw.data.length, ro.status === 'ok' && ro.data.length].join('|');
+    if (key === ccKey && ccCtx) return ccCtx;
+    ccKey = key; ccCache = new Map();
+    const B = a ? a.filter((r) => r.区分 === 'all_all') : [];
+    const P = p ? p.filter((r) => r.区分 === 'all_all') : [];
+    const yearsB = new Map();
+    (a || []).forEach((r) => { if (r.試合属性 === '全試合' && r.年度 !== '通算' && r.打席 > 0) { const s = yearsB.get(r.選手) || []; s.push(+r.年度); yearsB.set(r.選手, s); } });
+    (p || []).forEach((r) => { if (r.試合属性 === '全試合' && r.年度 !== '通算' && r.アウト数 > 0) { const s = yearsB.get(r.選手) || []; s.push(+r.年度); yearsB.set(r.選手, s); } });
+    const top = (rows, f) => rows.reduce((m, r) => Math.max(m, r[f] || 0), 0);
+    ccCtx = {B, P, yearsB, maxHR: top(B, '本塁打'), maxRBI: top(B, '打点'), maxSB: top(B, '盗塁'), maxG: top(B, '試合数'), maxW: top(P, '勝'),
+      awards: aw.status === 'ok' && Array.isArray(aw.data) ? aw.data : []};
+    return ccCtx;
+  }
+  function catchCopy(label) {
+    const c = ccContext();
+    if (ccCache.has(label)) return ccCache.get(label);
+    const b = c.B.find((r) => r.選手 === label), pt = c.P.find((r) => r.選手 === label), pr = prof(label);
+    const aw = c.awards.filter((x) => x.選手 === label && x.順位 === 1);
+    const cnt = (cat) => aw.filter((x) => x.カテゴリ === cat).length;
+    const arm = pr && pr.投打 && pr.投打.charAt(0) === '左' ? '左腕' : '右腕';
+    const ys = (c.yearsB.get(label) || []).sort((x, y) => x - y);
+    const pos = {};
+    if (pr && pr.守備内訳) pr.守備内訳.split('・').forEach((s) => { const m = s.match(/^(.+?)(\d+)$/); if (m) pos[m[1]] = +m[2]; });
+    const field = Object.entries(pos).filter(([k]) => k !== 'DH');
+    const posGames = field.reduce((s, [, v]) => s + v, 0);
+    const C = [];
+    const add = (score, text, basis) => C.push({score, text, basis});
+    const mvp = cnt('MVP');
+    if (mvp >= 2) add(100, `${mvp}度のMVP男`, `MVP ${mvp}回`);
+    else if (mvp === 1) add(85, 'MVPに輝いた男', `${aw.find((x) => x.カテゴリ === 'MVP').年度}年MVP`);
+    const multi = (cat, score, text) => { const n = cnt(cat); if (n >= 2) add(score, text, `${cat} ${n}回`); };
+    multi('最多盗塁', 85, '盗塁王の常連');
+    multi('最多本塁打', 86, 'ホームランキング');
+    multi('最多打点', 84, '打点を稼ぐ男');
+    multi('最多勝利', 85, '勝利を呼ぶ男');
+    multi('最高防御率', 84, '防御率の番人');
+    multi('最高出塁率', 82, '出塁の達人');
+    const titles = aw.filter((x) => x.カテゴリ !== 'MVP').length;
+    if (titles >= 4) add(81, 'タイトルコレクター', `年間タイトル${titles}回`);
+    if (pt && pt.アウト数 >= 90 && b && b.打席 >= 50 && b.OPS >= 0.8) add(93, 'ダッチの二刀流', `投手${pt.投球回}・OPS ${rate(b.OPS)}`);
+    if (pt && pt.勝 > 0 && pt.勝 === c.maxW) add(96, '不動のエース', `通算${pt.勝}勝・チーム最多`);
+    else if (pt && pt.アウト数 >= 120 && pt.防御率 != null && pt.防御率 <= 2.6) add(86, `鉄壁の${arm}`, `通算防御率${dec2(pt.防御率)}`);
+    else if (pt && pt.勝 >= 5) add(78, `頼れる${arm}`, `通算${pt.勝}勝`);
+    else if (pt && pt.アウト数 >= 60) add(60, `ブルペンの${arm}`, `通算${pt.投球回}`);
+    if (b && b.本塁打 > 0 && b.本塁打 === c.maxHR) add(91, 'ダッチの大砲', `通算本塁打${b.本塁打}・チーム最多`);
+    else if (b && b.本塁打 >= 4) add(77, 'パワーヒッター', `通算本塁打${b.本塁打}`);
+    if (b && b.打点 > 0 && b.打点 === c.maxRBI) add(89, '勝負強い打点王', `通算打点${b.打点}・チーム最多`);
+    if (b && b.盗塁 > 0 && b.盗塁 === c.maxSB) add(90, 'ダッチの韋駄天', `通算盗塁${b.盗塁}・チーム最多`);
+    else if (b && b.盗塁 >= 15) add(76, '快足の走り屋', `通算盗塁${b.盗塁}`);
+    const hit = cnt('首位打者');
+    if (hit >= 2) add(87, '安打製造機', `首位打者${hit}回`);
+    else if (b && b.打席 >= 80 && b.打率 >= 0.3) add(80, 'ヒットメーカー', `通算打率${rate(b.打率)}`);
+    if (b && b.打席 >= 60 && b.出塁率 >= 0.43) add(79, '選球眼の鬼', `通算出塁率${rate(b.出塁率)}`);
+    if ((pos['捕手'] || 0) >= 20) add(84, 'ダッチの扇の要', `捕手で先発${pos['捕手']}試合`);
+    else if ((pos['捕手'] || 0) >= 8) add(66, '扇の要', `捕手で先発${pos['捕手']}試合`);
+    if (field.length >= 6) add(70, '何でもこなすユーティリティ', `${field.length}ポジションで先発`);
+    const main = field.slice().sort((x, y) => y[1] - x[1])[0];
+    if (main && main[0] !== '投手' && main[1] >= 12 && main[1] / posGames >= 0.6) add(74, `不動の${POSNAME[main[0]] || main[0]}`, `${main[0]}で先発${main[1]}試合`);
+    if (b && b.試合数 > 0 && b.試合数 === c.maxG) add(83, 'ダッチの鉄人', `通算${b.試合数}試合出場・チーム最多`);
+    if (ys.length && ys[0] <= 2016 && ys[ys.length - 1] >= 2025) add(63, '創設期からの生き字引', `${ys[0]}年から出場`);
+    if (ys.length && ys[0] >= 2024) add(67, '期待の新星', `${ys[0]}年デビュー`);
+    if (cnt('新人賞')) add(62, '新人王', `${aw.find((x) => x.カテゴリ === '新人賞').年度}年 新人賞`);
+    if (cnt('監督賞')) { const x = aw.find((y) => y.カテゴリ === '監督賞'); add(61, '監督イチオシ', `${x.年度}年 ${x.タイトル}`); }
+    const staff = pr && ['マネージャー', 'カメラマン', 'オーナー'].find((s) => (pr.ポジション || '').includes(s));
+    if (staff) add(97, `ダッチを支える${staff}`, ys.length ? `${ys[0]}年から` : '');
+    if (!C.length) {
+      if (!ys.length) add(10, 'ダッチの仲間', '');
+      else if (ys[ys.length - 1] < 2024) add(10, 'あの頃のダッチを支えた仲間', ys[0] === ys[ys.length - 1] ? `${ys[0]}年に出場` : `${ys[0]}〜${ys[ys.length - 1]}年に出場`);
+      else add(10, 'ダッチを支える縁の下の力持ち', `${ys[0]}年から出場`);
+    }
+    C.sort((x, y) => y.score - x.score);
+    let lead = C[0].text;
+    if (pr && /キャプテン/.test(pr.役職 || '') && !/副/.test(pr.役職)) lead = lead.replace(/^ダッチの/, '') + 'キャプテン';
+    else if (pr && /監督/.test(pr.役職 || '')) lead = lead.replace(/^ダッチの/, '') + '監督';
+    const res = {text: lead, basis: C[0].basis, tags: C.slice(1, 4)};
+    ccCache.set(label, res);
+    return res;
+  }
   function profileCard(label) {
     const p = prof(label);
     const box = document.createElement('div'); box.className = 'bb-prof-in';
@@ -815,7 +905,17 @@ window.BB = (() => {
     const num = document.createElement('div'); num.className = 'bb-prof-num'; num.textContent = p && p.背番号 ? '#' + p.背番号 : '';
     const nm = document.createElement('div'); nm.className = 'bb-prof-name'; nm.textContent = p ? p.名前 : String(label).replace(/^\d+\s/, '');
     const meta = document.createElement('div'); meta.className = 'bb-prof-meta'; meta.textContent = p ? [p.ポジション, p.投打].filter(Boolean).join(' / ') : '';
-    t.append(num, nm, meta);
+    const cc = catchCopy(label);
+    const cp = document.createElement('div'); cp.className = 'bb-catch';
+    const cpt = document.createElement('span'); cpt.className = 'bb-catch-t'; cpt.textContent = '“' + cc.text + '”';
+    cp.append(cpt);
+    if (cc.basis) { const cb = document.createElement('span'); cb.className = 'bb-catch-b'; cb.textContent = cc.basis; cp.append(cb); }
+    if (cc.tags.length) {
+      const tg = document.createElement('div'); tg.className = 'bb-catch-tags';
+      cc.tags.forEach((x) => { const s = document.createElement('span'); s.className = 'bb-catch-tag'; s.textContent = x.text; s.title = x.basis; tg.append(s); });
+      cp.append(tg);
+    }
+    t.append(num, nm, cp, meta);
     if (p && (p.守備内訳 || p.直近の守備)) {
       const ps = document.createElement('div'); ps.className = 'bb-prof-pos';
       if (p.主な守備) { const m = document.createElement('span'); m.className = 'bb-pos-main'; m.textContent = p.主な守備; ps.append(m); }
