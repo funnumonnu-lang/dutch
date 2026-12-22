@@ -2258,7 +2258,7 @@ dash.calc('awards', {
     sec1.append(det);
     // 助っ人
     const gd = lu.gd || (lu.gd = {name: '', lv: '中級', pos: [], fix: false, slot: ''});
-    const gbox = el('details', 'bb-lu-gbox'); gbox.open = lu.gOpen != null ? lu.gOpen : true;
+    const gbox = el('details', 'bb-lu-gbox'); gbox.open = lu.gOpen != null ? lu.gOpen : false;
     gbox.ontoggle = () => { lu.gOpen = gbox.open; };
     const gsum = el('summary', 'bb-lu-gh'); gsum.append(el('span', 'bb-lu-gh-t', '＋ 助っ人を追加'), el('span', 'bb-lu-gh-s', 'チーム外の人が参加するとき'));
     gbox.append(gsum);
