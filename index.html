@@ -323,12 +323,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
     </div>
 
     <div class="bb-grid bb-mt">
-      <div class="bb-card" id="team-trend-card" data-embeddable>
-        <h2>チーム打撃の年度推移</h2>
-        <p class="bb-sub">選んだ試合属性で年度ごとに合計。</p>
-        <div class="bb-legend"><span><i class="bb-sw" data-ci="0"></i>打率</span><span><i class="bb-sw" data-ci="1"></i>出塁率</span><span><i class="bb-sw" data-ci="2"></i>長打率</span></div>
-        <div class="bb-chart bb-short dash-skeleton" id="team-trend" data-draw="teamTrend" data-source="team"></div>
-      </div>
+      
       <div class="bb-card" id="player-card" data-embeddable>
         <h2>選手別の年度推移</h2>
         <div class="bb-controls bb-tight">
@@ -426,12 +421,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
         <p class="bb-sub">上位15人。投球回が「最低投球回」以上の投手のみ。</p>
         <div class="bb-chart dash-skeleton" id="p-rank" data-draw="pRank" data-source="pitchStats"></div>
       </div>
-      <div class="bb-card" id="p-team-trend-card" data-embeddable>
-        <h2>チーム投手成績の年度推移</h2>
-        <p class="bb-sub">選んだ試合属性で年度ごとに合計。</p>
-        <div class="bb-legend"><span><i class="bb-sw" data-ci="0"></i>防御率</span><span><i class="bb-sw" data-ci="1"></i>WHIP</span></div>
-        <div class="bb-chart dash-skeleton" id="p-team-trend" data-draw="pTeamTrend" data-source="pteam"></div>
-      </div>
+      
     </div>
 
     <div class="bb-card" id="p-table-card" data-embeddable>
@@ -526,6 +516,21 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
           </tr></thead>
           <tbody data-draw="tTbl"></tbody>
         </table>
+      </div>
+    </div>
+  
+    <div class="bb-grid bb-mt" id="team-trends">
+      <div class="bb-card" id="team-trend-card" data-embeddable>
+        <h2>チーム打撃の年度推移</h2>
+        <p class="bb-sub">選手の打撃成績を年度ごとに合計（選んだ試合属性）。</p>
+        <div class="bb-legend"><span><i class="bb-sw" data-ci="0"></i>打率</span><span><i class="bb-sw" data-ci="1"></i>出塁率</span><span><i class="bb-sw" data-ci="2"></i>長打率</span></div>
+        <div class="bb-chart bb-short dash-skeleton" id="team-trend" data-draw="teamTrend" data-source="team"></div>
+      </div>
+      <div class="bb-card" id="p-team-trend-card" data-embeddable>
+        <h2>チーム投手成績の年度推移</h2>
+        <p class="bb-sub">投手の成績を年度ごとに合計（選んだ試合属性）。防御率は7イニング換算。</p>
+        <div class="bb-legend"><span><i class="bb-sw" data-ci="0"></i>防御率</span><span><i class="bb-sw" data-ci="1"></i>WHIP</span></div>
+        <div class="bb-chart bb-short dash-skeleton" id="p-team-trend" data-draw="pTeamTrend" data-source="pteam"></div>
       </div>
     </div>
   </section>
@@ -724,9 +729,9 @@ window.BB = (() => {
   }
   const SHARED = ['lbl', 'year'];
   const TAB_NAMES = {
-    batting: ['bProf','leadAvg','leadDiff','topAvgName','topAvg','topHrName','topHr','tile','tileD','rank','scatter','tbl','teamTrend','player','playerTrend','ptbl'],
-    pitching: ['pProf','pLeadEra','pLeadWhip','pTopWName','pTopW','pTopKName','pTopK','ptile','ptileD','pRank','pTeamTrend','pTbl','pPlayer','pPlayerTrend','pPtbl'],
-    team: ['tLbl','tVal','wl','runs','tnTbl','tTbl'],
+    batting: ['bProf','leadAvg','leadDiff','topAvgName','topAvg','topHrName','topHr','tile','tileD','rank','scatter','tbl','player','playerTrend','ptbl'],
+    pitching: ['pProf','pLeadEra','pLeadWhip','pTopWName','pTopW','pTopKName','pTopK','ptile','ptileD','pRank','pTbl','pPlayer','pPlayerTrend','pPtbl'],
+    team: ['tLbl','tVal','wl','runs','tnTbl','tTbl','teamTrend','pTeamTrend'],
     mvp: ['tCount','titles','amHead','amBody','awardRank','mvpYear','mvpY','mvpWin','mvpWinVotes','mvpWinTotal','mvpTop','mvpBars','mvpStats','mvpComments','mvpHist','mvpAll']
   };
   const ALL_NAMES = [...SHARED, ...TAB_NAMES.batting, ...TAB_NAMES.pitching, ...TAB_NAMES.team, ...TAB_NAMES.mvp];
@@ -1105,7 +1110,7 @@ window.BBC = (() => {
     if (!B.status(el, 'team')) return;
     const T = dash.data('team').data.filter((t) => t.試合属性 === B.typeName[st.g] && t.年度 !== '通算' && t.打数 > 0).sort((a, b) => a.年度 - b.年度);
     if (!T.length) { B.msg(el, 'この試合属性のデータはありません。'); return; }
-    C.lines(el, T, {keys: ['打率', '出塁率', '長打率'], minMax: 0.4, tick: (v) => B.rate(v), mark: B.curY(),
+    C.lines(el, T, {keys: ['打率', '出塁率', '長打率'], minMax: 0.4, tick: (v) => B.rate(v),
       aria: `${B.typeName[st.g]}のチーム打率・出塁率・長打率の年度推移`, tipLines: bLines});
   });
 
@@ -1191,7 +1196,7 @@ window.BBC = (() => {
     if (!B.status(el, 'pteam')) return;
     const T = dash.data('pteam').data.filter((t) => t.試合属性 === B.typeName[st.g] && t.年度 !== '通算' && t.アウト数 > 0).sort((a, b) => a.年度 - b.年度);
     if (!T.length) { B.msg(el, 'この試合属性のデータはありません。'); return; }
-    C.lines(el, T, {keys: ['防御率', 'WHIP'], height: 280, cap: 12, tick: (v) => d3.format('.1f')(v), mark: B.curY(),
+    C.lines(el, T, {keys: ['防御率', 'WHIP'], height: 240, cap: 12, tick: (v) => d3.format('.1f')(v),
       aria: `${B.typeName[st.g]}のチーム防御率とWHIPの年度推移`, tipLines: pLines});
   });
 
