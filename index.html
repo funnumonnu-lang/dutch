@@ -209,6 +209,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
 .bb-lu-chip-p{font-size:10px;padding:0 4px;background:var(--bb-beige);color:var(--color-fg-muted)}
 .bb-lu-more summary{cursor:pointer;font-size:12px;color:var(--color-fg-muted);margin:4px 0 8px}
 .bb-lu-guest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.bb-lu-gpos{flex-basis:100%}.bb-lu-gpos .bb-lu-chips{margin:2px 0 0}.bb-lu-gpos .bb-lu-chip{padding:3px 8px}
 .bb-lu-input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--bb-line);background:var(--bb-paper);color:var(--bb-ink);min-width:180px}
 .bb-lu-x{border:0;background:none;cursor:pointer;color:var(--color-fg-muted);font-size:14px;padding:0 2px}
 .bb-lu-go{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -674,7 +675,7 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
     <summary>指標の説明とデータについて</summary>
     <p>打率＝安打÷打数。出塁率＝（安打＋四球＋死球）÷（打数＋四球＋死球＋犠飛）。長打率＝塁打数÷打数。OPS＝出塁率＋長打率。打者タブのチームの率は、選手の成績を合計してから計算しています（チーム成績タブの打率はteams.oneの値で、少し異なることがあります）。</p>
     <p>防御率＝自責点×7÷投球回（7イニング換算、teams.oneと同じ）。WHIP＝（被安打＋与四球）÷投球回。奪三振率＝奪三振×7÷投球回。与四球率＝与四球×7÷投球回。</p>
-    <p>スタメン検討は、直近2年（2025〜26年）の打撃成績を通算で補正した値で打順を、試合結果の先発守備位置の回数（直近は2倍）で守備を、直近の防御率と投球回で投手を決めています。助っ人は選んだレベル（上級・中級・初級）に応じた打力・守備力・投手力として扱い、選んだポジションを得意な守備として優先します（固定にするとそのポジションに必ず入ります）。</p>
+    <p>スタメン検討は、直近2年（2025〜26年）の打撃成績を通算で補正した値で打順を、試合結果の先発守備位置の回数（直近は2倍）で守備を、直近の防御率と投球回で投手を決めています。助っ人は選んだレベル（上級・中級・初級）に応じた打力・守備力・投手力として扱い、選んだポジション（複数可）を守れる守備として優先します（固定にすると選んだポジションのどれかに必ず入ります）。</p>
     <p>選手プロフィールのキャッチコピーは、受賞歴・通算成績・守備位置・出場年からルールにもとづいて自動で付けています（例：通算盗塁がチーム最多なら「韋駄天」）。</p>
     <p>顔写真・背番号・ポジション・役職はteams.oneの選手名鑑から取り込んでいます（写真が未登録の選手は背番号を表示）。守備位置は試合結果（全117試合）の先発時の守備位置を数えたもので、数字は試合数です（途中出場・守備交代は含みません）。</p>
     <p>年間タイトルは2016〜2019・2021・2023年の賞状と、2020・2022・2024・2025年の納会資料から取り込んでいます（賞品の金額は載せていません）。MVPは基本的に投票の1位です。投票結果と賞状（最優秀選手賞）が違う年は賞状を採用し、投票データがない2016年は賞状にもとづきます。大会結果と大会別の勝敗は2025年の活動報告（2022〜2025年分）からです。</p>
@@ -2033,9 +2034,10 @@ dash.calc('awards', {
   };
   function guestModel(g) {
     const lv = LV[g.lv] ? g.lv : '中級', L = LV[lv];
-    const m = {label: '助っ人 ' + g.name, guest: true, lv, gPos: g.pos || '', prof: null, posT: {}, posR: {}, obp: L.obp, slg: L.slg, avg: L.avg, ops: L.obp + L.slg, sbRate: L.sb, pitchScore: null, shown: null,
-      fixPos: g.fix && g.pos ? g.pos : '', fixSlot: g.slot ? +g.slot : 0, last: 2026};
-    if (g.pos === '投') { m.era = L.era; m.pitchScore = -L.era + 1.5; }
+    const pl = Array.isArray(g.pos) ? g.pos : (g.pos ? [g.pos] : []);
+    const m = {label: '助っ人 ' + g.name, guest: true, lv, gPos: pl, prof: null, posT: {}, posR: {}, obp: L.obp, slg: L.slg, avg: L.avg, ops: L.obp + L.slg, sbRate: L.sb, pitchScore: null, shown: null,
+      fixPos: g.fix && pl.length === 1 ? pl[0] : '', fixSet: g.fix && pl.length > 1 ? pl : null, fixSlot: g.slot ? +g.slot : 0, last: 2026};
+    if (pl.includes('投')) { m.era = L.era; m.pitchScore = -L.era + 1.5; }
     return m;
   }
   const ipText = (outs) => `${Math.floor(outs / 3)}回${outs % 3 ? (outs % 3) + '/3' : ''}`;
@@ -2045,10 +2047,9 @@ dash.calc('awards', {
     if (pos === 'DH' || pos === '投') return 0;
     if (m.guest) {
       const d = LV[m.lv].def;
-      if (!m.gPos) return d * 0.6;
-      if (m.gPos === pos) return d;
-      const a = ADJ[m.gPos] && ADJ[m.gPos][pos];
-      return a ? d * a : d * 0.3;
+      if (!m.gPos.length) return d * 0.6;
+      if (m.gPos.includes(pos)) return d;
+      return Math.max(d * 0.3, ...m.gPos.map((q) => (ADJ[q] && ADJ[q][pos] ? d * ADJ[q][pos] : 0)));
     }
     const raw = (q) => (m.posR[FULL[q]] || 0) * 2 + (m.posT[FULL[q]] || 0);
     let s = raw(pos);
@@ -2063,7 +2064,7 @@ dash.calc('awards', {
     return v;
   }
   function util(m, pos) {
-    const fix = m.fixPos === pos ? 100 : (m.fixPos ? -50 : 0);
+    const fix = m.fixSet ? (m.fixSet.includes(pos) ? 100 : -50) : m.fixPos === pos ? 100 : (m.fixPos ? -50 : 0);
     if (pos === 'DH') return m.ops * 8 + Math.min(2, (m.posT.DH || 0) * 0.4) - Math.max(...FIELD.map((p) => defScore(m, p))) * 0.3 + fix;
     return defScore(m, pos) * POSW[pos] * 1.5 + m.ops * 8 + fix;
   }
@@ -2147,7 +2148,7 @@ dash.calc('awards', {
   function defReason(m, pos) {
     if (pos === 'DH') return '守備につかず打撃に専念';
     if (pos === '投') return '';
-    if (m.guest) return m.fixPos === pos ? `${FULL[pos]}に固定` : m.gPos === pos ? `得意ポジション（${FULL[pos]}）` : m.gPos ? `得意は${FULL[m.gPos]}。空きに合わせて${FULL[pos]}` : 'ポジションおまかせ';
+    if (m.guest) { const nm = m.gPos.map((q) => FULL[q]).join('・'); return m.fixPos === pos || (m.fixSet && m.fixSet.includes(pos)) ? `${nm}${m.fixSet ? 'のどこか' : ''}に固定` : m.gPos.includes(pos) ? `守れるポジション（${nm}）` : m.gPos.length ? `守れるのは${nm}。空きに合わせて${FULL[pos]}` : 'ポジションおまかせ'; }
     const n = m.posT[FULL[pos]] || 0, r = m.posR[FULL[pos]] || 0;
     if (n) return `${FULL[pos]}で先発${n}試合${r ? `（直近${r}）` : ''}`;
     const sim = Object.keys(ADJ).filter((q) => ADJ[q][pos] && (m.posT[FULL[q]] || 0) > 0).map((q) => FULL[q]);
@@ -2156,7 +2157,7 @@ dash.calc('awards', {
   }
   function pitchReason(m) {
     if (!m) return '';
-    if (m.guest) return m.gPos === '投' ? `助っ人投手（${m.lv}・${LV[m.lv].note}）` : '助っ人';
+    if (m.guest) return m.gPos.includes('投') ? `助っ人投手（${m.lv}・${LV[m.lv].note}）` : '助っ人';
     const s = m.pshown;
     if (!s) return '投手のデータなし';
     return `防御率${B.dec2(s.era)}・${ipText(s.ip)}・奪三振${s.k}（${s.tag}）`;
@@ -2225,17 +2226,20 @@ dash.calc('awards', {
     const gw = el('div', 'bb-lu-guest');
     const gi = el('input', 'bb-lu-input'); gi.placeholder = '助っ人の名前（例：エスコ）';
     const gl = el('select', 'dash-select'); Object.keys(LV).forEach((k) => gl.append(new Option(`レベル：${k}（${LV[k].note}）`, k))); gl.value = '中級';
-    const gp = el('select', 'dash-select'); gp.append(new Option('ポジション：どこでも', '')); ['投', ...FIELD].forEach((p) => gp.append(new Option('ポジション：' + FULL[p], p)));
-    const gfx = el('label', 'bb-lu-dh'); const gfc = el('input'); gfc.type = 'checkbox'; gfx.append(gfc, el('span', null, 'このポジションに固定'));
+    const gp = el('div', 'bb-lu-gpos'); gp.append(el('span', 'bb-lu-sub', '守れるポジション（複数可・未選択ならどこでも）'));
+    const gpBox = el('div', 'bb-lu-chips');
+    const gpc = ['投', ...FIELD].map((q) => { const lb = el('label', 'bb-lu-chip'); const cb = el('input'); cb.type = 'checkbox'; cb.value = q; cb.onchange = () => lb.classList.toggle('on', cb.checked); lb.append(cb, el('span', 'bb-lu-chip-n', FULL[q])); gpBox.append(lb); return cb; });
+    gp.append(gpBox);
+    const gfx = el('label', 'bb-lu-dh'); const gfc = el('input'); gfc.type = 'checkbox'; gfx.append(gfc, el('span', null, '選んだポジションに固定'));
     const gs = el('select', 'dash-select'); gs.append(new Option('打順：おまかせ', '')); for (let i = 1; i <= 9; i++) gs.append(new Option(`打順：${i}番に固定`, String(i)));
     const gb = el('button', 'bb-btn bb-btn-sub', '助っ人を追加');
-    gb.onclick = () => { const n = gi.value.trim(); if (!n) return; lu.guests.push({name: n.slice(0, 20), lv: gl.value, pos: gp.value, fix: gfc.checked && !!gp.value, slot: gs.value}); redraw(); };
-    gw.append(gi, gl, gp, gfx, gs, gb);
+    gb.onclick = () => { const n = gi.value.trim(); if (!n) return; const pl = gpc.filter((c) => c.checked).map((c) => c.value); lu.guests.push({name: n.slice(0, 20), lv: gl.value, pos: pl, fix: gfc.checked && pl.length > 0, slot: gs.value}); redraw(); };
+    gw.append(gi, gl, gs, gp, gfx, gb);
     sec1.append(gw);
     if (lu.guests.length) {
       const gl = el('div', 'bb-lu-chips');
       lu.guests.forEach((g, i) => {
-        const c = el('span', 'bb-lu-chip on'); c.append(el('span', 'bb-lu-chip-n', `助っ人：${g.name}（${g.lv || '中級'}・${g.pos ? FULL[g.pos] + (g.fix ? '固定' : '') : 'どこでも'}）` + (g.slot ? `・${g.slot}番固定` : '')));
+        const c = el('span', 'bb-lu-chip on'); const pl = Array.isArray(g.pos) ? g.pos : (g.pos ? [g.pos] : []); c.append(el('span', 'bb-lu-chip-n', `助っ人：${g.name}（${g.lv || '中級'}・${pl.length ? pl.map((q) => FULL[q]).join('/') + (g.fix ? '固定' : '') : 'どこでも'}）` + (g.slot ? `・${g.slot}番固定` : '')));
         const x = el('button', 'bb-lu-x', '×'); x.title = '外す'; x.onclick = () => { lu.guests.splice(i, 1); redraw(); }; c.append(x); gl.append(c);
       });
       sec1.append(gl);
