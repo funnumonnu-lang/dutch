@@ -195,6 +195,40 @@ td.bb-note-cell{text-align:left;font-family:inherit;font-weight:400;font-size:12
 .bb-table tbody tr.bb-sel td{background:color-mix(in srgb, var(--bb-paper) 84%, var(--bb-blue) 16%)}
 .bb-table tbody tr.bb-sel td:first-child{box-shadow:inset 4px 0 0 var(--bb-blue)}
 /* スタメン検討 */
+.bb-lu-gbox{margin-top:12px;border:1px solid var(--bb-line);background:var(--bb-paper)}
+.bb-lu-gh{display:flex;align-items:baseline;gap:10px;padding:10px 12px;cursor:pointer;background:var(--bb-beige);list-style:none}
+.bb-lu-gh::-webkit-details-marker{display:none}
+.bb-lu-gh-t{font-weight:700;font-size:14px}
+.bb-lu-gh-s{font-size:11px;color:var(--color-fg-muted)}
+.bb-lu-gbox:not([open]) .bb-lu-gh::after{content:'▼ 開く';margin-left:auto;font-size:11px;color:var(--color-fg-muted)}
+.bb-lu-gbox[open] .bb-lu-gh::after{content:'▲ 閉じる';margin-left:auto;font-size:11px;color:var(--color-fg-muted)}
+.bb-lu-gform{padding:4px 12px 12px}
+.bb-lu-frow{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:10px 0;border-bottom:1px dashed var(--bb-line)}
+.bb-lu-flab{display:flex;flex-direction:column;font-weight:700;font-size:13px}
+.bb-lu-flab small{font-weight:400;font-size:11px;color:var(--color-fg-muted);margin-top:2px}
+.bb-lu-fctl{display:flex;flex-direction:column;gap:8px;min-width:0}
+.bb-lu-fctl .bb-lu-input{max-width:260px}
+.bb-lu-seg{display:flex;flex-wrap:wrap;gap:6px}
+.bb-lu-segb{font:inherit;font-size:12px;padding:6px 12px;border:1px solid var(--bb-line);background:var(--bb-paper);color:var(--bb-ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:64px}
+.bb-lu-segb small{font-size:10px;color:var(--color-fg-muted)}
+.bb-lu-segb b{font-size:13px}
+.bb-lu-segb.on{background:var(--bb-ink);color:var(--color-bg);border-color:var(--bb-ink)}
+.bb-lu-segb.on small{color:inherit;opacity:.8}
+.bb-lu-slots .bb-lu-segb{min-width:0;padding:6px 10px}
+.bb-lu-poschips{display:flex;flex-wrap:wrap;gap:6px}
+.bb-lu-pb{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--bb-line);border-radius:16px;background:var(--bb-paper);color:var(--bb-ink);cursor:pointer}
+.bb-lu-pb.on{background:var(--bb-blue);border-color:var(--bb-blue);color:#fff}
+.bb-lu-pb.on::before{content:'✓ '}
+.bb-lu-fix{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.bb-lu-fix.dis{color:var(--color-fg-muted)}
+.bb-lu-gfoot{display:flex;align-items:center;gap:10px;padding-top:12px}
+.bb-lu-glist{border-top:1px solid var(--bb-line);padding:10px 12px}
+.bb-lu-gitem{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--bb-line);font-size:13px}
+.bb-lu-gitem:last-child{border-bottom:0}
+.bb-lu-gitem b::before{content:'助っ人 ';font-weight:400;font-size:11px;color:var(--color-fg-muted)}
+.bb-lu-tag{font-size:11px;padding:1px 6px;background:var(--bb-beige)}
+.bb-lu-del{margin-left:auto}
+@media (max-width:640px){.bb-lu-frow{grid-template-columns:1fr;gap:6px}.bb-lu-gh-s{display:none}.bb-lu-gh-t{white-space:nowrap}.bb-lu-seg:not(.bb-lu-slots) .bb-lu-segb{flex:1;min-width:0;padding:6px 4px}}
 .bb-lu-step{border-top:1px solid var(--bb-line);padding:14px 0 6px}
 .bb-lu-step:first-child{border-top:0;padding-top:0}
 .bb-lu-h{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
@@ -2223,27 +2257,57 @@ dash.calc('awards', {
     const g2 = el('div', 'bb-lu-chips'); others.forEach((m) => g2.append(chip(m))); det.append(g2);
     sec1.append(det);
     // 助っ人
-    const gw = el('div', 'bb-lu-guest');
-    const gi = el('input', 'bb-lu-input'); gi.placeholder = '助っ人の名前（例：エスコ）';
-    const gl = el('select', 'dash-select'); Object.keys(LV).forEach((k) => gl.append(new Option(`レベル：${k}（${LV[k].note}）`, k))); gl.value = '中級';
-    const gp = el('div', 'bb-lu-gpos'); gp.append(el('span', 'bb-lu-sub', '守れるポジション（複数可・未選択ならどこでも）'));
-    const gpBox = el('div', 'bb-lu-chips');
-    const gpc = ['投', ...FIELD].map((q) => { const lb = el('label', 'bb-lu-chip'); const cb = el('input'); cb.type = 'checkbox'; cb.value = q; cb.onchange = () => lb.classList.toggle('on', cb.checked); lb.append(cb, el('span', 'bb-lu-chip-n', FULL[q])); gpBox.append(lb); return cb; });
-    gp.append(gpBox);
-    const gfx = el('label', 'bb-lu-dh'); const gfc = el('input'); gfc.type = 'checkbox'; gfx.append(gfc, el('span', null, '選んだポジションに固定'));
-    const gs = el('select', 'dash-select'); gs.append(new Option('打順：おまかせ', '')); for (let i = 1; i <= 9; i++) gs.append(new Option(`打順：${i}番に固定`, String(i)));
-    const gb = el('button', 'bb-btn bb-btn-sub', '助っ人を追加');
-    gb.onclick = () => { const n = gi.value.trim(); if (!n) return; const pl = gpc.filter((c) => c.checked).map((c) => c.value); lu.guests.push({name: n.slice(0, 20), lv: gl.value, pos: pl, fix: gfc.checked && pl.length > 0, slot: gs.value}); redraw(); };
-    gw.append(gi, gl, gs, gp, gfx, gb);
-    sec1.append(gw);
+    const gd = lu.gd || (lu.gd = {name: '', lv: '中級', pos: [], fix: false, slot: ''});
+    const gbox = el('details', 'bb-lu-gbox'); gbox.open = lu.gOpen != null ? lu.gOpen : true;
+    gbox.ontoggle = () => { lu.gOpen = gbox.open; };
+    const gsum = el('summary', 'bb-lu-gh'); gsum.append(el('span', 'bb-lu-gh-t', '＋ 助っ人を追加'), el('span', 'bb-lu-gh-s', 'チーム外の人が参加するとき'));
+    gbox.append(gsum);
+    const form = el('div', 'bb-lu-gform');
+    const frow = (label, hint, ...ctrl) => { const r = el('div', 'bb-lu-frow'); const l = el('div', 'bb-lu-flab'); l.append(el('span', null, label)); if (hint) l.append(el('small', null, hint)); const c = el('div', 'bb-lu-fctl'); c.append(...ctrl); r.append(l, c); form.append(r); return c; };
+    // 名前
+    const gi = el('input', 'bb-lu-input'); gi.placeholder = '例：エスコ'; gi.value = gd.name; gi.maxLength = 20;
+    // レベル
+    const lvBox = el('div', 'bb-lu-seg');
+    const lvBtns = Object.keys(LV).map((k) => { const b = el('button', 'bb-lu-segb' + (gd.lv === k ? ' on' : '')); b.type = 'button'; b.append(el('b', null, k), el('small', null, LV[k].note)); b.onclick = () => { gd.lv = k; lvBtns.forEach((x) => x.classList.toggle('on', x === b)); }; lvBox.append(b); return b; });
+    // ポジション
+    const posBox = el('div', 'bb-lu-poschips');
+    const gfx = el('label', 'bb-lu-fix'); const gfc = el('input'); gfc.type = 'checkbox'; gfc.checked = gd.fix;
+    const fixTxt = el('span');
+    const syncFix = () => { gfc.disabled = !gd.pos.length; if (!gd.pos.length) { gfc.checked = false; gd.fix = false; } fixTxt.textContent = gd.pos.length ? `${gd.pos.map((q) => FULL[q]).join('・')}${gd.pos.length > 1 ? 'のどれか' : ''}に必ず入れる` : '選んだポジションに必ず入れる（ポジションを選ぶと使えます）'; gfx.classList.toggle('dis', !gd.pos.length); };
+    gfc.onchange = () => { gd.fix = gfc.checked; };
+    ['投', ...FIELD].forEach((q) => { const b = el('button', 'bb-lu-pb' + (gd.pos.includes(q) ? ' on' : ''), FULL[q]); b.type = 'button'; b.setAttribute('aria-pressed', gd.pos.includes(q)); b.onclick = () => { const i = gd.pos.indexOf(q); if (i >= 0) gd.pos.splice(i, 1); else gd.pos.push(q); b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0); syncFix(); }; posBox.append(b); });
+    gfx.append(gfc, fixTxt); syncFix();
+    // 打順
+    const slotBox = el('div', 'bb-lu-seg bb-lu-slots');
+    const slotBtns = ['', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map((v) => { const b = el('button', 'bb-lu-segb' + (gd.slot === v ? ' on' : ''), v ? v + '番' : 'おまかせ'); b.type = 'button'; b.onclick = () => { gd.slot = v; slotBtns.forEach((x) => x.classList.toggle('on', x === b)); }; slotBox.append(b); return b; });
+    frow('名前', null, gi);
+    frow('レベル', '打力・守備力の目安', lvBox);
+    frow('守れるポジション', '複数選べます。選ばなければ「どこでも」', posBox, gfx);
+    frow('打順', '固定したいときだけ', slotBox);
+    const foot = el('div', 'bb-lu-gfoot');
+    const gb = el('button', 'bb-btn', 'この内容で追加'); gb.type = 'button'; gb.disabled = !gd.name.trim();
+    const gmsg = el('span', 'bb-lu-sub', gd.name.trim() ? '' : '名前を入れると追加できます');
+    gi.oninput = () => { gd.name = gi.value; gb.disabled = !gi.value.trim(); gmsg.textContent = gi.value.trim() ? '' : '名前を入れると追加できます'; };
+    gi.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.isComposing && gi.value.trim()) gb.click(); };
+    gb.onclick = () => { const n = gd.name.trim(); if (!n) return; lu.guests.push({name: n.slice(0, 20), lv: gd.lv, pos: gd.pos.slice(), fix: gd.fix && gd.pos.length > 0, slot: gd.slot}); lu.gd = null; redraw(); };
+    foot.append(gb, gmsg);
+    form.append(foot);
+    gbox.append(form);
+    // 追加済み
     if (lu.guests.length) {
-      const gl = el('div', 'bb-lu-chips');
+      const list = el('div', 'bb-lu-glist'); list.append(el('div', 'bb-lu-sub', `追加した助っ人（${lu.guests.length}人）`));
       lu.guests.forEach((g, i) => {
-        const c = el('span', 'bb-lu-chip on'); const pl = Array.isArray(g.pos) ? g.pos : (g.pos ? [g.pos] : []); c.append(el('span', 'bb-lu-chip-n', `助っ人：${g.name}（${g.lv || '中級'}・${pl.length ? pl.map((q) => FULL[q]).join('/') + (g.fix ? '固定' : '') : 'どこでも'}）` + (g.slot ? `・${g.slot}番固定` : '')));
-        const x = el('button', 'bb-lu-x', '×'); x.title = '外す'; x.onclick = () => { lu.guests.splice(i, 1); redraw(); }; c.append(x); gl.append(c);
+        const pl = Array.isArray(g.pos) ? g.pos : (g.pos ? [g.pos] : []);
+        const c = el('div', 'bb-lu-gitem');
+        c.append(el('b', null, g.name), el('span', 'bb-lu-tag', g.lv || '中級'),
+          el('span', 'bb-lu-tag', pl.length ? pl.map((q) => FULL[q]).join('・') + (g.fix ? '（固定）' : '') : 'どこでも'),
+          el('span', 'bb-lu-tag', g.slot ? `${g.slot}番固定` : '打順おまかせ'));
+        const x = el('button', 'bb-btn bb-btn-sub bb-lu-del', '外す'); x.type = 'button'; x.onclick = () => { lu.guests.splice(i, 1); redraw(); };
+        c.append(x); list.append(c);
       });
-      sec1.append(gl);
+      gbox.append(list);
     }
+    sec1.append(gbox);
     root.append(sec1);
     /* 2. 作る */
     const sec2 = el('div', 'bb-lu-step bb-lu-go');
