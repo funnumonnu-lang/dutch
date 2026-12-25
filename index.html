@@ -997,10 +997,16 @@ window.BB = (() => {
     let lead = C[0].text;
     if (pr && /キャプテン/.test(pr.役職 || '') && !/副/.test(pr.役職)) lead = /王$|マシーン$|職人$|役者$|主人公$|常連$|者$/.test(lead) ? lead : lead.replace(/^ダッチの/, '') + 'キャプテン';
     else if (pr && /監督/.test(pr.役職 || '') && !/王$|マシーン$|職人$|役者$|主人公$|常連$|者$|メンバー$/.test(lead)) lead = lead.replace(/^ダッチの/, '') + '監督';
-    const res = {text: lead, basis: C[0].basis, tags: C.slice(1, 4)};
+    const ov = CATCH_OVERRIDE[label];
+    const res = ov ? {text: ov.text, basis: ov.basis != null ? ov.basis : (ys.length ? `${ys[0]}年から出場` : ''), tags: ov.tags ? ov.tags.map((t) => ({text: t, basis: ''})) : C.filter((c) => c.text !== ov.text).slice(0, 3)}
+      : {text: lead, basis: C[0].basis, tags: C.slice(1, 4)};
     ccCache.set(label, res);
     return res;
   }
+  /* 手動で決めたキャッチコピー（自動判定より優先）。basis を省くと「〇〇年から出場」、tags を省くと自動のサブコピー */
+  const CATCH_OVERRIDE = {
+    '30 けがさわ': {text: 'レジェンド監督'},
+  };
   function profileCard(label) {
     const p = prof(label);
     const box = document.createElement('div'); box.className = 'bb-prof-in';
