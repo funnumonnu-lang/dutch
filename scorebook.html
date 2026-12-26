@@ -118,6 +118,20 @@ tr.sel td{background:color-mix(in srgb,var(--blue) 10%,var(--paper))}
 .ls th:first-child,.ls td:first-child{min-width:70px;text-align:left;padding-left:6px;font-size:12px}
 </style>
 <section class="pane-form" aria-label="入力">
+  <div class="card" id="qcard" hidden>
+    <h2>まとめて読み込み <span id="qsum"></span></h2>
+    <div class="cb">
+      <div class="ai" style="margin-bottom:10px">
+        <button class="btn" id="qRotL" type="button">全ページを左に回転</button>
+        <button class="btn" id="qRotR" type="button">全ページを右に回転</button>
+        <button class="btn pri" id="qRead" type="button">全ページを順に読み取る</button>
+        <button class="btn" id="qClose" type="button">一覧を閉じる</button>
+      </div>
+      <div class="scroll"><table id="qt"></table></div>
+      <p class="msg" style="margin:8px 0 0">1試合ずつ読み取って、読み取れた試合から自動で保存します。終わったら1試合ずつ「開く」で写真と見比べて確認してください。</p>
+    </div>
+  </div>
+
   <div class="card">
     <h2>1. 写真から下書き <span>Claudeが読み取り、自信のないところは黄色で示します</span></h2>
     <div class="cb ai">
@@ -224,6 +238,15 @@ dialog h3 button{margin-left:auto;background:none;border:0;color:#fff;font-size:
       <button class="btn" id="r_cancel" type="button">やめる</button>
       <button class="btn pri" id="r_ok" type="button">登録する</button>
     </div>
+  </div>
+</dialog>
+
+<dialog id="mdlg">
+  <h3>PDFの読み込み方</h3>
+  <div style="padding:14px;display:flex;flex-direction:column;gap:12px">
+    <p style="margin:0">このPDFには <b id="m_count"></b> ページあります。どう読み込みますか？</p>
+    <button class="btn pri" id="m_each" type="button">1ページ＝1試合として、試合ごとに分けて読み込む</button>
+    <button class="btn" id="m_one" type="button">全ページで1試合として読み込む</button>
   </div>
 </dialog>
 
@@ -425,7 +448,8 @@ async function pdfPages(file) {
   setSt('PDFを画像に変換しています…');
   const doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false}).promise;
   const out = [];
-  for (let i = 1; i <= Math.min(doc.numPages, 12); i++) {
+  for (let i = 1; i <= Math.min(doc.numPages, 40); i++) {
+    setSt(`PDFを画像に変換しています… ${i}／${Math.min(doc.numPages, 40)}ページ`);
     const page = await doc.getPage(i), v0 = page.getViewport({scale: 1});
     const k = Math.min(4, 3000 / Math.max(v0.width, v0.height)), vp = page.getViewport({scale: k});
     const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
@@ -434,17 +458,29 @@ async function pdfPages(file) {
     const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
     out.push(new File([blob], `${file.name.replace(/\.pdf$/i, '')}_p${i}.jpg`, {type: 'image/jpeg'}));
   }
-  if (doc.numPages > 12) setSt('PDFが12ページを超えるため、最初の12ページだけ読み込みました。');
+  if (doc.numPages > 40) setSt('PDFが40ページを超えるため、最初の40ページだけ読み込みました。');
   else setSt(`PDFの${out.length}ページを読み込みました。`);
   return out;
+}
+function askMode(count) {
+  return new Promise((res) => {
+    $('m_count').textContent = count; const d = $('mdlg');
+    $('m_each').onclick = () => { d.close(); res('each'); }; $('m_one').onclick = () => { d.close(); res('one'); };
+    d.onclose = () => res(d.returnValue === 'one' ? 'one' : 'each'); d.showModal();
+  });
 }
 async function addFiles(files) {
   const list = [];
   for (const f of files) {
-    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { try { list.push(...await pdfPages(f)); } catch (e) { setSt('このPDFは開けませんでした（パスワード付きなどの可能性があります）。'); } }
-    else list.push(f);
+    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+      let pages = [];
+      try { pages = await pdfPages(f); } catch (e) { setSt('このPDFは開けませんでした（パスワード付きなどの可能性があります）。'); }
+      if (pages.length > 1 && (await askMode(pages.length)) === 'each') { await addBatch(pages); continue; }
+      list.push(...pages);
+    } else list.push(f);
   }
   files = list;
+  if (!files.length) return;
   for (const f of files) {
     if (!f.type.startsWith('image/')) continue;
     const url = URL.createObjectURL(f);
@@ -702,6 +738,24 @@ JSONだけを返す（説明文やコードブロックの印は不要）：
  "uncertain":[{"path":"","note":""}],
  "notes":"全体として読み取りにくかった点（1〜2文）"}`;
 let reading = null;
+async function readCurrent(sample, signal, quiet) {
+  const blobs = []; for (const im of imgs) blobs.push(await rotatedBlob(im, 3000));
+  const extra = [];
+  for (let i = 0; i < imgs.length; i++) for (const c of await crops(imgs[i])) { blobs.push(c.blob); extra.push(`画像${blobs.length}は${i + 1}枚目の${c.label}`); }
+  const res = await sample(PROMPT(imgs.length, extra), {images: blobs, modelTier: 'complex', signal,
+    onText: ({text}) => { if (!quiet && text && text !== 'Thinking...') setSt(`読み取り中… ${text.length}文字`); }});
+  const txt = (res.text || '').replace(/^```(?:json)?\s*|\s*```$/g, '');
+  const j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+  applyRead(j);
+  return j;
+}
+async function getSample() {
+  const sample = await useCap('sample');
+  if (!sample) { setSt(STANDALONE ? 'このHTMLファイル版では自動読み取りは使えません（Claude上の版で使えます）。写真を見ながら表に手で入力してください。' : 'この画面では自動読み取りが使えません（Claudeにログインして開いてください）。表に手で入力できます。'); return null; }
+  try { const lim = await sample.limits(); if (!lim.images) { setSt('この環境では画像の読み取りが使えません。表に手で入力してください。'); return null; } } catch (e) { /* 続行 */ }
+  return sample;
+}
+const readErr = (e) => (e && e.name === 'AbortError' ? '中止しました。' : e && e.code === 'not_granted' ? '読み取りが許可されませんでした。表に手で入力できます。' : e && e.code === 'rate_limited' ? '利用が混み合っています。少し時間をおいてもう一度お試しください。' : '読み取り結果をうまく取り込めませんでした。もう一度お試しいただくか、手で入力してください。');
 $('readBtn').onclick = async () => {
   if (reading) { reading.abort(); return; }
   const sample = await useCap('sample');
@@ -711,22 +765,13 @@ $('readBtn').onclick = async () => {
   $('readBtn').textContent = '読み取りを中止'; $('prog').style.display = 'block';
   setSt('写真を準備しています…');
   try {
-    const blobs = []; for (const im of imgs) blobs.push(await rotatedBlob(im, 3000));
-    const extra = [];
-    for (let i = 0; i < imgs.length; i++) for (const c of await crops(imgs[i])) { blobs.push(c.blob); extra.push(`画像${blobs.length}は${i + 1}枚目の${c.label}`); }
     setSt('Claudeが読み取っています（1〜2分）…');
-    const res = await sample(PROMPT(imgs.length, extra), {images: blobs, modelTier: 'complex', signal: reading.signal,
-      onText: ({text}) => { if (text && text !== 'Thinking...') setSt(`読み取り中… ${text.length}文字`); }});
-    const txt = (res.text || '').replace(/^```(?:json)?\s*|\s*```$/g, '');
-    const j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
-    applyRead(j);
+    const j = await readCurrent(sample, reading.signal);
+    const qi = Q.findIndex((q) => q.game === G); if (qi >= 0) { Q[qi].status = '読取済'; renderQueue(); }
     const nu = G.flags.length;
     setSt(`下書きができました。要確認 ${nu}か所（黄色）。${j.notes ? '　' + String(j.notes).slice(0, 200) : ''}`);
   } catch (e) {
-    if (e && e.name === 'AbortError') setSt('中止しました。');
-    else if (e && e.code === 'not_granted') setSt('読み取りが許可されませんでした。表に手で入力できます。');
-    else if (e && e.code === 'rate_limited') setSt('利用が混み合っています。少し時間をおいてもう一度お試しください。');
-    else setSt('読み取り結果をうまく取り込めませんでした。もう一度お試しいただくか、手で入力してください。');
+    setSt(readErr(e));
   } finally {
     reading = null; $('readBtn').textContent = '写真を読み取って下書き'; $('prog').style.display = 'none';
   }
@@ -769,16 +814,17 @@ const fileDownloads = {save: async ({filename, data}) => { const u = URL.createO
 (async () => { downloads = await useCap('downloads'); if (!downloads && STANDALONE) downloads = fileDownloads; })();
 if (STANDALONE) { $('readBtn').title = '自動読み取りはClaude上の版のみ'; setTimeout(() => setSt('このHTMLファイル版は手入力用です（自動読み取りはClaude上の版のみ）。写真を追加して、見比べながら右の表に入力してください。保存はこのブラウザの中に残ります。'), 0); }
 const plain = (g) => JSON.parse(JSON.stringify({...g, saved: undefined}));
+async function saveGame(quiet) {
+  if (assets) for (const im of imgs) if (!im.assetId) { try { const rb = await rotatedBlob(im, 2600); const r = await assets.upload(rb); im.assetId = r.id; im.img = await loadImg(URL.createObjectURL(rb)); im.rot = 0; } catch (e) { /* 写真なしで保存 */ } }
+  syncImgMeta(); G.updated = new Date().toISOString();
+  await db.doc('games/' + G.id).set(plain(G)); G.saved = true;
+  const qi = Q.findIndex((q) => q.game === G); if (qi >= 0) { Q[qi].status = '保存済'; renderQueue(); }
+}
 $('saveBtn').onclick = async () => {
   if (!db) return;
   $('saveBtn').disabled = true; msg('保存しています…');
   try {
-    if (assets) for (const im of imgs) if (!im.assetId) { try { const r = await assets.upload(await rotatedBlob(im, 2600)); im.assetId = r.id; im.rot = 0; } catch (e) { /* 写真なしで保存 */ } }
-    syncImgMeta();
-    G.updated = new Date().toISOString();
-    await db.doc('games/' + G.id).set(plain(G));
-    G.saved = true; msg(`保存しました（${G.info.date} ${G.info.opp || ''}）。` + (assets ? '' : STANDALONE ? 'このブラウザの中に保存しました（写真は保存されません）。' : '写真は保存されません。'));
-    drawImage();
+    await saveGame(); msg(`保存しました（${G.info.date} ${G.info.opp || ''}）。` + (assets ? '' : STANDALONE ? 'このブラウザの中に保存しました（写真は保存されません）。' : '写真は保存されません。')); drawImage();
   } catch (e) { msg('保存できませんでした。もう一度お試しください。'); }
   finally { $('saveBtn').disabled = false; }
 };
@@ -817,6 +863,64 @@ $('newGame').onclick = () => {
   G = blankGame(); imgs = []; cur = 0; drawImage(); renderAll(); setSt('まず左に写真を追加してください。読み取りには1〜2分かかります。'); msg(''); snap();
 };
 
+
+
+/* ===== まとめて読み込み（PDFの1ページ＝1試合） ===== */
+let Q = []; // {game, imgs, status, page}
+let batchAbort = null;
+async function addBatch(pages) {
+  const start = Q.length;
+  for (let i = 0; i < pages.length; i++) {
+    const f = pages[i], url = URL.createObjectURL(f);
+    try { const img = await loadImg(url); const g = blankGame(); g.info.date = ''; Q.push({game: g, imgs: [{blob: f, url, rot: 0, img, name: f.name, assetId: null}], status: '未読取', page: start + i + 1}); } catch (e) { /* 飛ばす */ }
+  }
+  setSt(`${pages.length}ページを、1ページ＝1試合として並べました。向きが横になっていたら「全ページを右に回転」などで直してから読み取ってください。`);
+  openQ(start);
+}
+function openQ(i) {
+  const q = Q[i]; if (!q) return;
+  G = q.game; imgs = q.imgs; cur = 0; selRow = null;
+  drawImage(); renderAll(); renderQueue(); snap();
+}
+function qLine(q) {
+  const g = q.game, us = g.line.us.reduce((a, v) => a + n(v), 0), th = g.line.them.reduce((a, v) => a + n(v), 0);
+  const any = [...g.line.us, ...g.line.them].some((v) => v !== '');
+  return {date: g.info.date || '—', opp: g.info.opp || '—', score: any ? `${us}−${th}` : '—'};
+}
+function renderQueue() {
+  const card = $('qcard'); card.hidden = !Q.length; if (!Q.length) return;
+  const t = $('qt'); t.replaceChildren();
+  const hr = el('tr'); ['ページ', '状態', '日付', '対戦相手', 'スコア', '要確認', ''].forEach((h) => hr.append(el('th', null, h))); t.append(hr);
+  Q.forEach((q, i) => {
+    const L = qLine(q), tr = el('tr'); if (q.game === G) tr.classList.add('sel');
+    const open = q.game.flags.filter((f) => !f.done).length;
+    [String(q.page), q.status, L.date, L.opp, L.score, q.status === '未読取' ? '' : String(open)].forEach((v, k) => { const td = el('td', null, v); td.style.padding = '6px'; if (k === 1) td.style.color = q.status === '保存済' ? 'var(--ok)' : q.status === '失敗' ? 'var(--bad)' : ''; tr.append(td); });
+    const td = el('td'); const b = el('button', 'look', q.game === G ? '表示中' : '開く'); b.type = 'button'; b.disabled = q.game === G; b.onclick = () => openQ(i); td.append(b); tr.append(td);
+    t.append(tr);
+  });
+  const done = Q.filter((q) => q.status !== '未読取').length;
+  $('qsum').textContent = `${Q.length}試合（読み取り済み ${done}・保存済み ${Q.filter((q) => q.status === '保存済').length}）`;
+}
+const rotAll = (d) => { Q.forEach((q) => q.imgs.forEach((im) => { im.rot += d; })); drawImage(); };
+$('qRotR').onclick = () => rotAll(90); $('qRotL').onclick = () => rotAll(-90);
+$('qRead').onclick = async () => {
+  if (batchAbort) { batchAbort.abort(); return; }
+  const sample = await getSample(); if (!sample) return;
+  batchAbort = new AbortController(); $('qRead').textContent = 'まとめ読み取りを止める'; $('prog').style.display = 'block';
+  let ok = 0, ng = 0;
+  try {
+    for (let i = 0; i < Q.length; i++) {
+      if (Q[i].status !== '未読取' && Q[i].status !== '失敗') continue;
+      if (batchAbort.signal.aborted) break;
+      openQ(i); setSt(`${i + 1}／${Q.length}試合目を読み取っています（1試合1〜2分）…`);
+      try { await readCurrent(sample, batchAbort.signal, true); Q[i].status = '読取済'; ok++; if (db) { await saveGame(true); Q[i].status = '保存済'; } }
+      catch (e) { if (e && e.name === 'AbortError') break; Q[i].status = '失敗'; ng++; if (e && (e.code === 'rate_limited' || e.code === 'not_granted')) { setSt(readErr(e)); break; } }
+      renderQueue();
+    }
+    setSt(`まとめ読み取りが終わりました（成功 ${ok}${ng ? `・失敗 ${ng}` : ''}）。${db ? '読み取った試合は保存済みです。' : ''}一覧から1試合ずつ開いて、黄色のマスを確認してください。`);
+  } finally { batchAbort = null; $('qRead').textContent = '全ページを順に読み取る'; $('prog').style.display = 'none'; renderQueue(); }
+};
+$('qClose').onclick = () => { if ($('qClose').dataset.c !== '1') { $('qClose').dataset.c = '1'; $('qClose').textContent = '一覧を閉じる（未保存は消えます）'; setTimeout(() => { $('qClose').dataset.c = ''; $('qClose').textContent = '一覧を閉じる'; }, 4000); return; } Q = []; renderQueue(); };
 
 /* ===== 名鑑にない選手・略称の登録 ===== */
 let EXTRA = {players: [], nicks: {}};
