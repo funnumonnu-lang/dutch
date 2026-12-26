@@ -262,10 +262,14 @@ let selRow = null;
 
 /* ===== 名前の照合 ===== */
 const kata2hira = (s) => s.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+/* スコアブックでよく使われる略称（読み替え） */
+const NICK = {'ケガ': '30 けがさわ', 'タジ': '28 たじま', 'ツカサ': '37 さとう', 'ヨシ': '3 よしむら'};
+const NICK_H = Object.fromEntries(Object.entries(NICK).map(([k, v]) => [kata2hira(k), v]));
 function matchPlayer(raw) {
   if (!raw) return '';
-  const s = kata2hira(raw.replace(/\s/g, ''));
+  const s = kata2hira(raw.replace(/[\s　]/g, ''));
   if (LABELS.includes(raw)) return raw;
+  if (NICK_H[s]) return NICK_H[s];
   let hit = ROSTER.find((r) => r[2].includes(raw) || r[1] === s);
   if (!hit) hit = ROSTER.find((r) => s.length >= 2 && (r[1].startsWith(s) || s.startsWith(r[1])));
   return hit ? hit[0] : '';
@@ -561,6 +565,7 @@ const PROMPT = (count) => `あなたは野球の手書きスコアブックを�
 
 選手名はダッシュボードの表記に合わせて "player" に入れる。候補（表記｜よみ｜漢字）：
 ${ROSTER.map((r) => `${r[0]}｜${r[1]}｜${r[2].join('・')}`).join('\n')}
+略称での書き方もあるので、次のように読み替える：${Object.entries(NICK).map(([k, v]) => `${k}＝${v}`).join('、')}。
 候補にない人（助っ人など）は player を "" にし、name にスコアブックの表記を入れる。
 
 各打者・投手の行が写っている位置を box に入れる：[x, y, 幅, 高さ]、画像の左上を0・右下を1とした割合。page はその行が写っている画像の番号（0始まり）。
@@ -613,11 +618,11 @@ function applyRead(j) {
   ['us', 'them'].forEach((k) => { const a = Array.isArray(ln[k]) ? ln[k] : []; G.line[k] = Array.from({length: Math.max(INN, a.length)}, (_, i) => v0(a[i])).slice(0, 12); });
   while (G.line.us.length < G.line.them.length) G.line.us.push(''); while (G.line.them.length < G.line.us.length) G.line.them.push('');
   if (Array.isArray(j.batters) && j.batters.length) G.batters = j.batters.map((b, i) => {
-    const o = blankBatter(i); o.order = v0(b.order ?? i + 1); o.raw = v0(b.name); o.player = LABELS.includes(b.player) ? b.player : matchPlayer(b.name || ''); o.pos = v0(b.pos); o.pa = v0(b.pa);
+    const o = blankBatter(i); o.order = v0(b.order ?? i + 1); o.raw = v0(b.name); o.player = NICK_H[kata2hira(String(b.name || '').replace(/[\s　]/g, ''))] || (LABELS.includes(b.player) ? b.player : matchPlayer(b.name || '')); o.pos = v0(b.pos); o.pa = v0(b.pa);
     BCOLS.forEach(([k]) => { o[k] = v0(b[k]); }); o.page = Number.isInteger(b.page) ? b.page : 0; o.box = box(b.box); return o;
   });
   if (Array.isArray(j.pitchers) && j.pitchers.length) G.pitchers = j.pitchers.map((p) => {
-    const o = blankPitcher(); o.raw = v0(p.name); o.player = LABELS.includes(p.player) ? p.player : matchPlayer(p.name || ''); o.ip = v0(p.ip); o.dec = ['勝', '敗', 'S', 'H'].includes(p.dec) ? p.dec : '';
+    const o = blankPitcher(); o.raw = v0(p.name); o.player = NICK_H[kata2hira(String(p.name || '').replace(/[\s　]/g, ''))] || (LABELS.includes(p.player) ? p.player : matchPlayer(p.name || '')); o.ip = v0(p.ip); o.dec = ['勝', '敗', 'S', 'H'].includes(p.dec) ? p.dec : '';
     PCOLS.forEach(([k]) => { o[k] = v0(p[k]); }); o.page = Number.isInteger(p.page) ? p.page : 0; o.box = box(p.box); return o;
   });
   G.flags = (Array.isArray(j.uncertain) ? j.uncertain : []).filter((u) => u && typeof u.path === 'string').map((u) => ({path: u.path.replace(/\.(name)$/, '.player'), note: String(u.note || '').slice(0, 160), done: false}));
