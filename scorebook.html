@@ -225,14 +225,17 @@ dialog h3 button{margin-left:auto;background:none;border:0;color:#fff;font-size:
     <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="r_mode" id="r_mode_new" checked> 新しい選手として登録（名鑑にいない人・助っ人など）</label>
     <div id="r_newbox" class="grid" style="grid-template-columns:120px 1fr">
       <label class="f">背番号（任意）<input id="r_num" inputmode="numeric" placeholder="例：45"></label>
-      <label class="f">よみ（ひらがな）<input id="r_yomi" placeholder="例：たなか"></label>
-      <span id="r_preview" class="msg" style="grid-column:1/-1"></span>
+      <label class="f">よみ（ひらがな）<input id="r_yomi" placeholder="例：にしむら"></label>
+      <label class="f" style="grid-column:1/-1">呼び名・略称（任意、複数は「、」区切り）<input id="r_nick" placeholder="例：ザビ"></label>
+      <label class="f" style="grid-column:1/-1">表示名（ダッシュボードでの名前）<input id="r_label" placeholder="例：にしむら（ザビ）"></label>
+      <span id="r_warn" class="msg" style="grid-column:1/-1;color:var(--bad)"></span>
     </div>
     <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="r_mode" id="r_mode_ex"> 登録済みの選手の別の書き方（略称）として登録</label>
     <div id="r_exbox" class="grid" style="grid-template-columns:1fr;display:none">
       <label class="f">選手<select id="r_exist"></select></label>
     </div>
-    <p class="msg" style="margin:0">登録すると、この表記は次の読み取りから自動でその選手に当てはまります。</p>
+    <label id="r_keepraw_l" style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="r_keepraw"><span id="r_keepraw_t"></span></label>
+    <details id="r_listbox"><summary class="msg" style="cursor:pointer">登録済みの追加選手・表記</summary><ul class="gl" id="r_list" style="padding:4px 0;max-height:30vh"></ul></details>
     <p id="r_msg" style="margin:0;color:var(--bad);font-size:13px"></p>
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button class="btn" id="r_cancel" type="button">やめる</button>
@@ -360,9 +363,13 @@ function matchPlayer(raw) {
   const s = kata2hira(raw.replace(/[\s　]/g, ''));
   if (LABELS.includes(raw)) return raw;
   if (NICK_H[s]) return NICK_H[s];
-  let hit = ROSTER.find((r) => r[2].includes(raw) || r[1] === s);
-  if (!hit) hit = ROSTER.find((r) => s.length >= 2 && (r[1].startsWith(s) || s.startsWith(r[1])));
-  return hit ? hit[0] : '';
+  const al = ROSTER.filter((r) => r[2].includes(raw) || r[2].some((a) => kata2hira(a) === s));
+  if (al.length === 1) return al[0][0];
+  const ex = ROSTER.filter((r) => r[1] === s);
+  if (ex.length === 1) return ex[0][0];
+  if (ex.length > 1) return '';
+  const pre = ROSTER.filter((r) => s.length >= 2 && (r[1].startsWith(s) || s.startsWith(r[1])));
+  return pre.length === 1 ? pre[0][0] : '';
 }
 
 /* ===== 画像ビューア ===== */
@@ -539,14 +546,15 @@ function playerCell(row, path, idx, kind) {
   s.append(new Option('（選手を選ぶ）', ''));
   LABELS.forEach((l) => s.append(new Option(l, l)));
   if (row.player && !LABELS.includes(row.player)) s.append(new Option(row.player, row.player));
+  s.append(new Option('＋ 新しい選手を登録…', '__new__'));
   s.value = row.player || '';
   const f = flagOf(path + '.player'); if (f) { td.classList.add('unc'); td.title = f.note || '要確認'; }
-  s.onchange = () => { row.player = s.value; if (typeof rbRef === 'function') rbRef(); const f2 = flagOf(path + '.player'); if (f2) { f2.done = true; td.classList.remove('unc'); } renderChecks(); snap(); };
+  s.onchange = () => { if (s.value === '__new__') { s.value = row.player || ''; openReg(row.raw || '', row); return; } row.player = s.value; if (typeof rbRef === 'function') rbRef(); const f2 = flagOf(path + '.player'); if (f2) { f2.done = true; td.classList.remove('unc'); } renderChecks(); snap(); };
   td.append(s);
   const sm = el('small'); const raw = el('input', 't'); raw.value = row.raw || ''; raw.placeholder = 'スコアブックの表記'; raw.style.cssText = 'font-size:11px;padding:2px 6px;color:var(--mute)';
   raw.oninput = () => { row.raw = raw.value; if (!row.player) { const m = matchPlayer(raw.value); if (m) { row.player = m; s.value = m; } } rb.hidden = !(row.raw && !row.player); snap(); };
   sm.append(raw);
-  const rb = el('button', 'look', '＋登録'); rb.type = 'button'; rb.title = 'この名前を選手として登録'; rb.style.padding = '2px 6px'; rb.onclick = () => openReg(row.raw); rb.hidden = !(row.raw && !row.player); sm.append(rb); rbRef = () => { rb.hidden = !(row.raw && !row.player); };
+  const rb = el('button', 'look', '＋登録'); rb.type = 'button'; rb.title = 'この名前を選手として登録'; rb.style.padding = '2px 6px'; rb.onclick = () => openReg(row.raw, row); rb.hidden = !(row.raw && !row.player); sm.append(rb); rbRef = () => { rb.hidden = !(row.raw && !row.player); };
   td.append(sm);
   return td;
 }
@@ -681,7 +689,7 @@ function renderChecks() {
       };
       li.append(b);
       const pm = c.path && c.path.match(/^batters\[(\d+)\]\.player$|^pitchers\[(\d+)\]\.player$/);
-      if (pm) { const row = pm[1] != null ? G.batters[+pm[1]] : G.pitchers[+pm[2]]; if (row && row.raw && !row.player) { const rg = el('button', 'btn sm', '選手を登録'); rg.type = 'button'; rg.onclick = () => openReg(row.raw); li.append(rg); } }
+      if (pm) { const row = pm[1] != null ? G.batters[+pm[1]] : G.pitchers[+pm[2]]; if (row && row.raw && !row.player) { const rg = el('button', 'btn sm', '選手を登録'); rg.type = 'button'; rg.onclick = () => openReg(row.raw, row); li.append(rg); } }
       const f = c.path && flagOf(c.path);
       if (f) { const ok = el('button', 'btn sm', '確認した'); ok.type = 'button'; ok.onclick = () => { f.done = true; renderAll(); snap(); }; li.append(ok); }
     }
@@ -935,40 +943,82 @@ async function loadExtra() {
 function autoMatchRows() {
   [...G.batters, ...G.pitchers].forEach((r) => { if (r.raw && !r.player) { const m = matchPlayer(r.raw); if (m) { r.player = m; G.flags.forEach((f) => { if (f.path.endsWith('.player') && !f.done) { const mm = f.path.match(/^(batters|pitchers)\[(\d+)\]/); if (mm && G[mm[1]][+mm[2]] === r) f.done = true; } }); } } });
 }
-function openReg(raw) {
-  $('r_raw').textContent = raw; $('pdlg').dataset.raw = raw;
-  $('r_mode_new').checked = true; $('r_num').value = ''; $('r_yomi').value = kata2hira(raw.replace(/[\s　]/g, ''));
+let regRow = null, labelTouched = false;
+function openReg(raw, row) {
+  regRow = row || null; labelTouched = false;
+  $('r_raw').textContent = raw || '（表記なし）'; $('pdlg').dataset.raw = raw || '';
+  $('r_mode_new').checked = true; $('r_num').value = ''; $('r_nick').value = ''; $('r_yomi').value = kata2hira((raw || '').replace(/[\s　]/g, '')).replace(/[^\u3041-\u3096ー]/g, '');
+  $('r_label').value = '';
   const s = $('r_exist'); s.replaceChildren(new Option('（選手を選ぶ）', '')); LABELS.forEach((l) => s.append(new Option(l, l)));
-  $('r_msg').textContent = ''; syncReg(); $('pdlg').showModal();
+  $('r_msg').textContent = ''; syncReg(); renderExtraList(); $('pdlg').showModal();
+}
+function autoLabel() {
+  const num = $('r_num').value.trim(), yomi = $('r_yomi').value.trim(), nick = $('r_nick').value.split(/[、,，\s]+/).filter(Boolean)[0] || '';
+  let l = (num ? num + ' ' : '') + yomi;
+  if (yomi && !num && ROSTER.some((r) => r[1] === yomi) && nick) l = `${yomi}（${nick}）`;
+  return l;
 }
 function syncReg() {
   const nw = $('r_mode_new').checked;
   $('r_newbox').style.display = nw ? 'grid' : 'none'; $('r_exbox').style.display = nw ? 'none' : 'grid';
-  const lbl = ($('r_num').value.trim() ? $('r_num').value.trim() + ' ' : '') + $('r_yomi').value.trim();
-  $('r_preview').textContent = lbl ? `表示名：${lbl}` : '';
+  if (!labelTouched) $('r_label').value = autoLabel();
+  const yomi = $('r_yomi').value.trim(), lbl = $('r_label').value.trim(), raw = $('pdlg').dataset.raw;
+  const same = ROSTER.filter((r) => r[1] === yomi).map((r) => r[0]);
+  const warn = [];
+  if (nw && LABELS.includes(lbl)) warn.push(`表示名「${lbl}」はすでに使われています。背番号や呼び名を入れて区別してください。`);
+  else if (nw && same.length) warn.push(`同じよみの選手がいます（${same.join('、')}）。表示名で区別できるようにしています。`);
+  $('r_warn').textContent = warn.join(' ');
+  const amb = nw && same.length && raw && kata2hira(raw.replace(/[\s　]/g, '')) === yomi;
+  $('r_keepraw_l').hidden = !raw;
+  $('r_keepraw_t').textContent = raw ? `スコアブックの表記「${raw}」を、今後もこの選手として読む` + (amb ? '（同じよみの人がいるため、おすすめしません）' : '') : '';
+  if (!$('r_keepraw').dataset.touched) $('r_keepraw').checked = !!raw && !amb;
 }
-['r_mode_new', 'r_mode_ex', 'r_num', 'r_yomi'].forEach((id) => { $(id).addEventListener('input', syncReg); $(id).addEventListener('change', syncReg); });
+['r_mode_new', 'r_mode_ex', 'r_num', 'r_yomi', 'r_nick'].forEach((id) => { $(id).addEventListener('input', syncReg); $(id).addEventListener('change', syncReg); });
+$('r_label').addEventListener('input', () => { labelTouched = true; syncReg(); });
+$('r_keepraw').addEventListener('change', () => { $('r_keepraw').dataset.touched = '1'; });
+function renderExtraList() {
+  const ul = $('r_list'); ul.replaceChildren();
+  const items = [...EXTRA.players.map((p) => ({k: 'p', p})), ...Object.entries(EXTRA.nicks).map(([raw, l]) => ({k: 'n', raw, l}))];
+  $('r_listbox').hidden = !items.length;
+  items.forEach((it) => {
+    const li = el('li'); li.append(el('span', null, it.k === 'p' ? `選手：${it.p[0]}${it.p[2] && it.p[2].length ? `（呼び名 ${it.p[2].join('・')}）` : ''}` : `表記「${it.raw}」→ ${it.l}`));
+    const d = el('button', 'btn sm', '削除'); d.type = 'button';
+    d.onclick = async () => {
+      if (it.k === 'p') { EXTRA.players = EXTRA.players.filter((p) => p !== it.p); const i = LABELS.indexOf(it.p[0]); if (i >= 0) { LABELS.splice(i, 1); ROSTER.splice(ROSTER.findIndex((r) => r[0] === it.p[0]), 1); } Object.keys(EXTRA.nicks).forEach((k) => { if (EXTRA.nicks[k] === it.p[0]) { delete EXTRA.nicks[k]; delete NICK[k]; delete NICK_H[kata2hira(k)]; } }); }
+      else { delete EXTRA.nicks[it.raw]; delete NICK[it.raw]; delete NICK_H[kata2hira(it.raw.replace(/[\s　]/g, ''))]; }
+      await saveExtra(); renderExtraList(); renderAll();
+    };
+    li.append(d); ul.append(li);
+  });
+}
+async function saveExtra() { if (db) { try { await db.doc('settings/players').set({players: EXTRA.players, nicks: EXTRA.nicks}); return true; } catch (e) { return false; } } return false; }
 $('r_cancel').onclick = () => $('pdlg').close(); $('r_x').onclick = () => $('pdlg').close();
 $('r_ok').onclick = async () => {
   const raw = $('pdlg').dataset.raw || '';
   let label;
   if ($('r_mode_new').checked) {
-    const num = $('r_num').value.trim(), yomi = $('r_yomi').value.trim();
+    const num = $('r_num').value.trim(), yomi = $('r_yomi').value.trim(), nicks = $('r_nick').value.split(/[、,，\s]+/).filter(Boolean);
     if (!yomi) { $('r_msg').textContent = 'よみ（ひらがな）を入れてください。'; return; }
     if (num && !/^\d{1,3}$/.test(num)) { $('r_msg').textContent = '背番号は数字で入れてください。'; return; }
-    label = (num ? num + ' ' : '') + yomi;
-    if (!LABELS.includes(label)) EXTRA.players.push([label, yomi, raw ? [raw] : []]);
+    label = $('r_label').value.trim() || autoLabel();
+    if (LABELS.includes(label)) { $('r_msg').textContent = `表示名「${label}」はすでに使われています。別の表示名にしてください。`; return; }
+    EXTRA.players.push([label, yomi, nicks]);
+    nicks.forEach((k) => { EXTRA.nicks[k] = label; });
   } else {
     label = $('r_exist').value;
     if (!label) { $('r_msg').textContent = '選手を選んでください。'; return; }
   }
-  if (raw) EXTRA.nicks[raw] = label;
+  const keep = raw && $('r_keepraw').checked;
+  if (keep) EXTRA.nicks[raw] = label;
   mergeExtra();
-  [...G.batters, ...G.pitchers].forEach((r) => { if (r.raw === raw) r.player = label; });
+  if (regRow) regRow.player = label;
+  if (keep) [...G.batters, ...G.pitchers].forEach((r) => { if (r.raw === raw) r.player = label; });
+  else if (!regRow) [...G.batters, ...G.pitchers].forEach((r) => { if (r.raw === raw && !r.player) r.player = label; });
+  delete $('r_keepraw').dataset.touched;
   G.flags.forEach((f) => { const mm = f.path.match(/^(batters|pitchers)\[(\d+)\]\.player$/); if (mm && G[mm[1]][+mm[2]] && G[mm[1]][+mm[2]].player) f.done = true; });
   $('pdlg').close(); renderAll(); snap();
-  if (db) { try { await db.doc('settings/players').set({players: EXTRA.players, nicks: EXTRA.nicks}); setSt(`「${raw}」を ${label} として登録しました。次からは自動で当てはめます。`); } catch (e) { setSt(`「${raw}」を ${label} に当てはめました（登録の保存には失敗しました）。`); } }
-  else setSt(`「${raw}」を ${label} に当てはめました（この画面では登録を保存できません）。`);
+  const ok = await saveExtra();
+  setSt(ok ? `${label} を登録しました。${keep ? `次から「${raw}」は自動でこの選手になります。` : ''}` : `${label} に当てはめました${db ? '（登録の保存には失敗しました）' : '（この画面では登録を保存できません）'}。`);
 };
 
 /* ===== Excel 書き出し ===== */
