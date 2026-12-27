@@ -328,7 +328,9 @@ const ROSTER = JSON.parse(document.getElementById('roster').textContent); // [la
 const LABELS = ROSTER.map((r) => r[0]);
 const BCOLS = [
   ['PA', '打席'], ['AB', '打数'], ['H', '安打'], ['D', '二塁打'], ['T', '三塁打'], ['HR', '本塁打'], ['RBI', '打点'], ['R', '得点'],
-  ['SB', '盗塁'], ['SO', '三振'], ['BB', '四球'], ['HBP', '死球'], ['SH', '犠打'], ['SF', '犠飛'], ['E', '失策']];
+  ['SB', '盗塁'], ['SO', '三振'], ['BB', '四球'], ['HBP', '死球'], ['SH', '犠打'], ['SF', '犠飛'], ['ROE', '敵失'], ['E', '失策']];
+/* 以前の版は「失策」欄に相手の失策による出塁（敵失）を入れていたので、敵失欄がない試合は移し替える */
+function migrate(g) { (g.batters || []).forEach((b) => { if (b.ROE === undefined) { b.ROE = b.E ?? ''; b.E = ''; } }); return g; }
 const PCOLS = [['BF', '打者'], ['H', '被安打'], ['HR', '被本塁打'], ['SO', '奪三振'], ['BB', '与四球'], ['HBP', '与死球'], ['R', '失点'], ['ER', '自責点']];
 const INN = 9;
 const $ = (id) => document.getElementById(id);
@@ -722,8 +724,10 @@ const PROMPT = (count, extra) => `あなたは野球の手書きスコアブッ�
    ・S ＝ 盗塁（SB に数える）。塁線の横や次の塁の位置に書かれた S も盗塁。1つのマスに S が2つあれば盗塁2。
    ・K ＝ 三振（SO）。Ⅰ・Ⅱ・Ⅲ（またはI・II・III）はその回の何アウト目か。
    ・数字は守備位置（1投 2捕 3一 4二 5三 6遊 7左 8中 9右）。「—」「/」は単打、「＝」は二塁打、「≡」は三塁打、HRや◇の中を塗りつぶして回った印は本塁打。
-   ・◇を塗りつぶしたもの・赤い丸印は得点、E は失策で出塁、FC は野選、犠・バント印は犠打（SH）、SF は犠飛、WP は暴投、PB は捕逸。
+   ・◇を塗りつぶしたもの・赤い丸印は得点、ダッチの打者のマスの E は相手の失策で出塁（ROE＝敵失に数え、E には数えない）、FC は野選、犠・バント印は犠打（SH）、SF は犠飛、WP は暴投、PB は捕逸。
    ・( ) 内の数字は、その走者を進めた打者の打順のことが多い。赤字は得点・打点の印のことが多い。
+   ・ROE（敵失）：ダッチの打者が相手の失策で出塁した回数。ダッチのページの、その打者のマスの E から数える。
+   ・E（失策）：そのダッチの選手が守備でした失策の数。相手チームのページのマスに「E6」「6E」のように書かれた失策を、その回にその守備位置（6＝遊撃など）を守っていたダッチの選手に付ける。守備位置は各打者の守備欄と、途中交代の記録から判断する。誰の失策か自信がなければ、推測した選手に付けて uncertain に挙げる。
    B と S は見落としやすいので、cells を書き終えたら各打者の B と S の数をもう一度数え直す。
    ページ右側の集計欄（打数・得点・安打・打点・盗塁・犠打・四死球・三振など）が書かれていれば照らし合わせ、cells から数えた結果と違えば値は cells を優先して uncertain に書く。集計欄が空欄なら cells から数える。
    打席結果は "1回 三振" "3回 左安" のように短く、打席順に並べる。
@@ -741,7 +745,7 @@ ${ROSTER.map((r) => `${r[0]}｜${r[1]}｜${r[2].join('・')}`).join('\n')}
 JSONだけを返す（説明文やコードブロックの印は不要）：
 {"game":{"date":"YYYY-MM-DD","tour":"","opp":"","ground":"","dutchFirst":true},
  "line":{"us":[0,1,...],"them":[0,0,...]},
- "batters":[{"order":1,"name":"","player":"","pos":"","cells":["1回:Ⅰ 6-3","3回:B→S"],"PA":0,"AB":0,"H":0,"D":0,"T":0,"HR":0,"RBI":0,"R":0,"SB":0,"SO":0,"BB":0,"HBP":0,"SH":0,"SF":0,"E":0,"pa":"1回 三振 / 3回 左安","page":0,"box":[0,0,0,0]}],
+ "batters":[{"order":1,"name":"","player":"","pos":"","cells":["1回:Ⅰ 6-3","3回:B→S"],"PA":0,"AB":0,"H":0,"D":0,"T":0,"HR":0,"RBI":0,"R":0,"SB":0,"SO":0,"BB":0,"HBP":0,"SH":0,"SF":0,"ROE":0,"E":0,"pa":"1回 三振 / 3回 左安","page":0,"box":[0,0,0,0]}],
  "pitchers":[{"name":"","player":"","ip":"","BF":0,"H":0,"HR":0,"SO":0,"BB":0,"HBP":0,"R":0,"ER":0,"dec":"","page":0,"box":[0,0,0,0]}],
  "uncertain":[{"path":"","note":""}],
  "notes":"全体として読み取りにくかった点（1〜2文）"}`;
@@ -858,6 +862,7 @@ $('openList').onclick = async () => {
 };
 $('dlgX').onclick = () => $('dlg').close();
 async function openGame(g) {
+  g = migrate(JSON.parse(JSON.stringify(g)));
   G = {...blankGame(), ...JSON.parse(JSON.stringify(g)), saved: true};
   imgs = []; cur = 0;
   for (const m of G.images || []) { if (!m.id) continue; try { const img = await loadImg('/_blob/' + m.id); imgs.push({blob: null, url: img.src, rot: m.rot || 0, img, name: m.name, assetId: m.id}); } catch (e) { /* 写真なし */ } }
@@ -1028,7 +1033,7 @@ const numOf = (l) => { const m = /^(\d+)\s/.exec(l); return m ? m[1] : ''; };
 const yomi = (l) => l.replace(/^\d+\s/, '');
 function gameRows(games) {
   const gs = [], bs = [], ps = [];
-  games.forEach((g, gi) => {
+  games.map((g) => migrate(JSON.parse(JSON.stringify(g)))).forEach((g, gi) => {
     const id = g.id, I = g.info || {}, y = (I.date || '').slice(0, 4);
     const us = (g.line?.us || []).reduce((a, v) => a + n(v), 0), th = (g.line?.them || []).reduce((a, v) => a + n(v), 0);
     const row = {試合ID: id, 日付: I.date || '', 年度: y, 大会: I.tour || '', 試合属性: I.type || '', 対戦相手: I.opp || '', 球場: I.ground || '', 先攻後攻: I.first === '0' ? '後攻' : '先攻', 得点: us, 失点: th, 勝敗: us > th ? '勝' : us < th ? '敗' : '分'};
@@ -1059,9 +1064,9 @@ function aggregate(bs, ps) {
   const keyset = (r) => [[r.年度, r.試合属性], [r.年度, '全試合']];
   bs.forEach((r) => keyset(r).forEach(([y, a]) => {
     const k = `${y}|${a}|${r.選手}`; let o = B.get(k);
-    if (!o) { o = Object.fromEntries(BH.map((h) => [h, ''])); Object.assign(o, {区分: `${y}_${a === '全試合' ? 'all' : ATTR[a] || a}`, 年度: y, 試合属性: a, 選手: r.選手, 背番号: r.背番号, 名前: yomi(r.選手), 試合数: 0, games: new Set()}); ['打席', '打数', '安打', '本塁打', '打点', '得点', '盗塁', '二塁打', '三塁打', '塁打数', '三振', '四球', '死球', '犠打', '犠飛', '失策'].forEach((h) => { o[h] = 0; }); B.set(k, o); }
+    if (!o) { o = Object.fromEntries(BH.map((h) => [h, ''])); Object.assign(o, {区分: `${y}_${a === '全試合' ? 'all' : ATTR[a] || a}`, 年度: y, 試合属性: a, 選手: r.選手, 背番号: r.背番号, 名前: yomi(r.選手), 試合数: 0, games: new Set()}); ['打席', '打数', '安打', '本塁打', '打点', '得点', '盗塁', '二塁打', '三塁打', '塁打数', '三振', '四球', '死球', '犠打', '犠飛', '敵失', '失策'].forEach((h) => { o[h] = 0; }); B.set(k, o); }
     o.games.add(r.試合ID);
-    ['打席', '打数', '安打', '本塁打', '打点', '得点', '盗塁', '二塁打', '三塁打', '塁打数', '三振', '四球', '死球', '犠打', '犠飛', '失策'].forEach((h) => { o[h] += r[h] || 0; });
+    ['打席', '打数', '安打', '本塁打', '打点', '得点', '盗塁', '二塁打', '三塁打', '塁打数', '三振', '四球', '死球', '犠打', '犠飛', '敵失', '失策'].forEach((h) => { o[h] += r[h] || 0; });
   }));
   const bo = [...B.values()].map((o) => { o.試合数 = o.games.size; delete o.games; const obpD = o.打数 + o.四球 + o.死球 + o.犠飛; o.打率 = r3(o.安打 / o.打数); o.出塁率 = r3((o.安打 + o.四球 + o.死球) / obpD); o.長打率 = r3(o.塁打数 / o.打数); o.OPS = r3((obpD ? (o.安打 + o.四球 + o.死球) / obpD : 0) + (o.打数 ? o.塁打数 / o.打数 : 0)); return o; });
   ps.forEach((r) => keyset(r).forEach(([y, a]) => {
@@ -1092,7 +1097,7 @@ $('xAll').onclick = async () => { try { const L = await listGames(); if (!L.leng
 function snap() { /* claude.hot が状態を取りに来る */ }
 const hot = window.claude?.hot;
 function start(d) {
-  if (d && d.G && d.G.batters) G = {...blankGame(), ...d.G};
+  if (d && d.G && d.G.batters) G = migrate({...blankGame(), ...d.G});
   drawImage(); renderAll();
 }
 hot?.snapshot?.(() => ({G: plain(G)}));
