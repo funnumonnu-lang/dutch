@@ -222,9 +222,9 @@ dialog h3 button{margin-left:auto;background:none;border:0;color:#fff;font-size:
 </dialog>
 
 <dialog id="pdlg">
-  <h3>選手を登録<button type="button" id="r_x" aria-label="閉じる">×</button></h3>
+  <h3><span id="r_title">選手を登録</span><button type="button" id="r_x" aria-label="閉じる">×</button></h3>
   <div style="padding:14px;display:flex;flex-direction:column;gap:12px">
-    <p style="margin:0">スコアブックの表記「<b id="r_raw"></b>」を、どの選手として扱いますか？</p>
+    <p style="margin:0">スコアブックの表記「<b id="r_raw"></b>」を、どの選手として扱いますか？ 下の検索欄で探すか、新しい選手として登録してください。</p>
     <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="r_mode" id="r_mode_ex"> 登録済みの選手の別の書き方（略称）として登録</label>
     <div id="r_exbox" class="grid" style="grid-template-columns:1fr">
       <label class="f">検索（背番号・よみ・漢字・カタカナ・呼び名）<input id="r_search" type="search" placeholder="例：にし、48、西村、ザビ" autocomplete="off"></label>
@@ -552,14 +552,15 @@ function playerCell(row, path, idx, kind) {
   s.append(new Option('（選手を選ぶ）', ''));
   LABELS.forEach((l) => s.append(new Option(l, l)));
   if (row.player && !LABELS.includes(row.player)) s.append(new Option(row.player, row.player));
-  s.append(new Option('＋ 新しい選手を登録…', '__new__'));
+  s.append(new Option('検索して選ぶ・新しく登録…', '__new__'));
   s.value = row.player || '';
   const f = flagOf(path + '.player'); if (f) { td.classList.add('unc'); td.title = f.note || '要確認'; }
-  s.onchange = () => { if (s.value === '__new__') { s.value = row.player || ''; openReg(row.raw || '', row); return; } row.player = s.value; if (typeof rbRef === 'function') rbRef(); const f2 = flagOf(path + '.player'); if (f2) { f2.done = true; td.classList.remove('unc'); } renderChecks(); snap(); };
+  s.onchange = () => { if (s.value === '__new__') { s.value = row.player || ''; openPick(row); return; } row.player = s.value; if (typeof rbRef === 'function') rbRef(); const f2 = flagOf(path + '.player'); if (f2) { f2.done = true; td.classList.remove('unc'); } renderChecks(); snap(); };
   td.append(s);
   const sm = el('small'); const raw = el('input', 't'); raw.value = row.raw || ''; raw.placeholder = 'スコアブックの表記'; raw.style.cssText = 'font-size:11px;padding:2px 6px;color:var(--mute)';
   raw.oninput = () => { row.raw = raw.value; if (!row.player) { const m = matchPlayer(raw.value); if (m) { row.player = m; s.value = m; } } rb.hidden = !(row.raw && !row.player); snap(); };
   sm.append(raw);
+  const sb = el('button', 'look', '検索'); sb.type = 'button'; sb.title = '選手を検索して選ぶ'; sb.style.padding = '2px 6px'; sb.onclick = () => openPick(row); sm.append(sb);
   const rb = el('button', 'look', '＋登録'); rb.type = 'button'; rb.title = 'この名前を選手として登録'; rb.style.padding = '2px 6px'; rb.onclick = () => openReg(row.raw, row); rb.hidden = !(row.raw && !row.player); sm.append(rb); rbRef = () => { rb.hidden = !(row.raw && !row.player); };
   td.append(sm);
   return td;
@@ -970,13 +971,19 @@ function autoMatchRows() {
   [...G.batters, ...G.pitchers].forEach((r) => { if (r.raw && !r.player) { const m = matchPlayer(r.raw); if (m) { r.player = m; G.flags.forEach((f) => { if (f.path.endsWith('.player') && !f.done) { const mm = f.path.match(/^(batters|pitchers)\[(\d+)\]/); if (mm && G[mm[1]][+mm[2]] === r) f.done = true; } }); } } });
 }
 let regRow = null, labelTouched = false;
-function openReg(raw, row) {
+function openPick(row) {
+  openReg(row.raw || '', row, true);
+}
+function openReg(raw, row, pick) {
   regRow = row || null; labelTouched = false;
   $('r_raw').textContent = raw || '（表記なし）'; $('pdlg').dataset.raw = raw || '';
   $('r_mode_new').checked = true; $('r_num').value = ''; $('r_nick').value = ''; $('r_yomi').value = kata2hira((raw || '').replace(/[\s　]/g, '')).replace(/[^\u3041-\u3096ー]/g, '');
   $('r_label').value = '';
   $('r_search').value = ''; fillExist('');
+  $('r_title').textContent = pick ? '選手を検索して選ぶ' : '選手を登録';
+  if (pick) $('r_mode_ex').checked = true;
   $('r_msg').textContent = ''; syncReg(); renderExtraList(); $('pdlg').showModal();
+  if (pick) setTimeout(() => $('r_search').focus(), 30);
 }
 function autoLabel() {
   const num = $('r_num').value.trim(), yomi = $('r_yomi').value.trim(), nick = $('r_nick').value.split(/[、,，\s]+/).filter(Boolean)[0] || '';
