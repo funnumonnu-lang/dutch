@@ -207,7 +207,7 @@ tr.sel td{background:color-mix(in srgb,var(--blue) 10%,var(--paper))}
 </main>
 
 <style>
-dialog{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0;max-width:640px;width:calc(100% - 32px)}
+dialog{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0;max-width:640px;width:calc(100% - 32px);max-height:calc(100vh - 32px);overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog h3{margin:0;background:#111;color:#fff;font-size:14px;padding:10px 12px;display:flex}
 dialog h3 button{margin-left:auto;background:none;border:0;color:#fff;font-size:18px}
@@ -225,6 +225,11 @@ dialog h3 button{margin-left:auto;background:none;border:0;color:#fff;font-size:
   <h3>選手を登録<button type="button" id="r_x" aria-label="閉じる">×</button></h3>
   <div style="padding:14px;display:flex;flex-direction:column;gap:12px">
     <p style="margin:0">スコアブックの表記「<b id="r_raw"></b>」を、どの選手として扱いますか？</p>
+    <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="r_mode" id="r_mode_ex"> 登録済みの選手の別の書き方（略称）として登録</label>
+    <div id="r_exbox" class="grid" style="grid-template-columns:1fr">
+      <label class="f">検索（背番号・よみ・漢字・カタカナ・呼び名）<input id="r_search" type="search" placeholder="例：にし、48、西村、ザビ" autocomplete="off"></label>
+      <label class="f">選手 <span id="r_hits"></span><select id="r_exist" size="7" style="min-height:auto"></select></label>
+    </div>
     <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="r_mode" id="r_mode_new" checked> 新しい選手として登録（名鑑にいない人・助っ人など）</label>
     <div id="r_newbox" class="grid" style="grid-template-columns:120px 1fr">
       <label class="f">背番号（任意）<input id="r_num" inputmode="numeric" placeholder="例：45"></label>
@@ -232,10 +237,6 @@ dialog h3 button{margin-left:auto;background:none;border:0;color:#fff;font-size:
       <label class="f" style="grid-column:1/-1">呼び名・略称（任意、複数は「、」区切り）<input id="r_nick" placeholder="例：ザビ"></label>
       <label class="f" style="grid-column:1/-1">表示名（ダッシュボードでの名前）<input id="r_label" placeholder="例：にしむら（ザビ）"></label>
       <span id="r_warn" class="msg" style="grid-column:1/-1;color:var(--bad)"></span>
-    </div>
-    <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="r_mode" id="r_mode_ex"> 登録済みの選手の別の書き方（略称）として登録</label>
-    <div id="r_exbox" class="grid" style="grid-template-columns:1fr;display:none">
-      <label class="f">選手<select id="r_exist"></select></label>
     </div>
     <label id="r_keepraw_l" style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="r_keepraw"><span id="r_keepraw_t"></span></label>
     <details id="r_listbox"><summary class="msg" style="cursor:pointer">登録済みの追加選手・表記</summary><ul class="gl" id="r_list" style="padding:4px 0;max-height:30vh"></ul></details>
@@ -974,7 +975,7 @@ function openReg(raw, row) {
   $('r_raw').textContent = raw || '（表記なし）'; $('pdlg').dataset.raw = raw || '';
   $('r_mode_new').checked = true; $('r_num').value = ''; $('r_nick').value = ''; $('r_yomi').value = kata2hira((raw || '').replace(/[\s　]/g, '')).replace(/[^\u3041-\u3096ー]/g, '');
   $('r_label').value = '';
-  const s = $('r_exist'); s.replaceChildren(new Option('（選手を選ぶ）', '')); LABELS.forEach((l) => s.append(new Option(l, l)));
+  $('r_search').value = ''; fillExist('');
   $('r_msg').textContent = ''; syncReg(); renderExtraList(); $('pdlg').showModal();
 }
 function autoLabel() {
@@ -985,7 +986,7 @@ function autoLabel() {
 }
 function syncReg() {
   const nw = $('r_mode_new').checked;
-  $('r_newbox').style.display = nw ? 'grid' : 'none'; $('r_exbox').style.display = nw ? 'none' : 'grid';
+  $('r_newbox').style.display = nw ? 'grid' : 'none'; $('r_exbox').style.display = 'grid'; $('r_exbox').style.opacity = nw ? '.55' : '1';
   if (!labelTouched) $('r_label').value = autoLabel();
   const yomi = $('r_yomi').value.trim(), lbl = $('r_label').value.trim(), raw = $('pdlg').dataset.raw;
   const same = ROSTER.filter((r) => r[1] === yomi).map((r) => r[0]);
@@ -999,6 +1000,20 @@ function syncReg() {
   if (!$('r_keepraw').dataset.touched) $('r_keepraw').checked = !!raw && !amb;
 }
 ['r_mode_new', 'r_mode_ex', 'r_num', 'r_yomi', 'r_nick'].forEach((id) => { $(id).addEventListener('input', syncReg); $(id).addEventListener('change', syncReg); });
+
+/* 登録済み選手の検索（背番号・よみ・漢字・カタカナ・呼び名で絞り込み） */
+function fillExist(q) {
+  const sel = $('r_exist'), keep = sel.value;
+  const h = kata2hira(q.replace(/[\s　]/g, '')).toLowerCase();
+  const hit = ROSTER.filter((r) => !h || [r[0], r[1], ...(r[2] || [])].some((t) => kata2hira(String(t)).toLowerCase().includes(h)) || Object.entries(NICK).some(([k, v]) => v === r[0] && kata2hira(k).includes(h)));
+  sel.replaceChildren(...hit.map((r) => new Option(r[0] + ((r[2] || []).length ? `（${r[2].slice(0, 3).join('・')}）` : ''), r[0])));
+  if (hit.some((r) => r[0] === keep)) sel.value = keep; else if (hit.length) sel.selectedIndex = 0;
+  $('r_hits').textContent = q ? `${hit.length}人見つかりました` : `全${hit.length}人`;
+}
+$('r_search').addEventListener('input', () => { fillExist($('r_search').value); if (!$('r_mode_ex').checked) { $('r_mode_ex').checked = true; syncReg(); } });
+$('r_search').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if ($('r_exist').value) $('r_ok').click(); } });
+$('r_exist').addEventListener('change', () => { if (!$('r_mode_ex').checked) { $('r_mode_ex').checked = true; syncReg(); } });
+$('r_exist').addEventListener('dblclick', () => { if ($('r_exist').value) $('r_ok').click(); });
 $('r_label').addEventListener('input', () => { labelTouched = true; syncReg(); });
 $('r_keepraw').addEventListener('change', () => { $('r_keepraw').dataset.touched = '1'; });
 function renderExtraList() {
