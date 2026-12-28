@@ -550,9 +550,9 @@ function playerCell(row, path, idx, kind) {
   const td = el('td', 'name');
   const s = el('select'); s.setAttribute('aria-label', '選手');
   s.append(new Option('（選手を選ぶ）', ''));
+  s.append(new Option('▶ 検索して選ぶ・新しく登録…', '__new__'));
   LABELS.forEach((l) => s.append(new Option(l, l)));
   if (row.player && !LABELS.includes(row.player)) s.append(new Option(row.player, row.player));
-  s.append(new Option('検索して選ぶ・新しく登録…', '__new__'));
   s.value = row.player || '';
   const f = flagOf(path + '.player'); if (f) { td.classList.add('unc'); td.title = f.note || '要確認'; }
   s.onchange = () => { if (s.value === '__new__') { s.value = row.player || ''; openPick(row); return; } row.player = s.value; if (typeof rbRef === 'function') rbRef(); const f2 = flagOf(path + '.player'); if (f2) { f2.done = true; td.classList.remove('unc'); } renderChecks(); snap(); };
