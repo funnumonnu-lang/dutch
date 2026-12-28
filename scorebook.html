@@ -135,6 +135,8 @@ tr.sel td{background:color-mix(in srgb,var(--blue) 10%,var(--paper))}
   <div class="card">
     <h2>1. 写真から下書き <span>Claudeが読み取り、自信のないところは黄色で示します</span></h2>
     <div class="cb ai">
+      <label class="f" style="flex:0 1 150px">ダッチは<select id="h_first"><option value="">自動で判定</option><option value="1">先攻</option><option value="0">後攻</option></select></label>
+      <label class="f" style="flex:0 1 190px">ダッチの打者のページ<select id="h_page"><option value="">自動で判定</option><option value="left">左（上）のページ</option><option value="right">右（下）のページ</option></select></label>
       <button class="btn pri" id="readBtn" type="button" disabled>写真を読み取って下書き</button>
       <span class="st" id="readSt">まず左に写真を追加してください。読み取りには1〜2分かかります。</span>
       <div class="prog" id="prog"><i></i></div>
@@ -153,7 +155,8 @@ tr.sel td{background:color-mix(in srgb,var(--blue) 10%,var(--paper))}
         <label class="f">ダッチは<select id="g_first"><option value="1">先攻</option><option value="0">後攻</option></select></label>
       </div>
       <div class="scroll" style="margin-top:12px"><table class="ls" id="ls"></table></div>
-      <p id="result" style="margin:8px 0 0;font-weight:700"></p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px"><p id="result" style="margin:0;font-weight:700"></p><button class="btn sm" id="swapLine" type="button" title="先攻・後攻を取り違えたとき">ダッチと相手のスコアを入れ替える</button></div>
+      <p class="msg" style="margin:6px 0 0">先攻・後攻だけ逆なら「入れ替える」で直ります。打者まで相手チームのものになっていたら、上の「1.」でダッチの先攻・後攻やページの位置を指定して読み直してください。</p>
     </div>
   </div>
 
@@ -664,6 +667,8 @@ function checks() {
     if (us < th && !l) L.push({lv: 'w', text: '負け試合ですが、敗戦投手が選ばれていません', path: 'pitchers[0].dec'});
   }
   if (!G.info.opp) L.push({lv: 'w', text: '対戦相手が空欄です', path: null, id: 'g_opp'});
+  const named = G.batters.filter((b) => b.raw);
+  if (named.length >= 5 && named.filter((b) => b.player).length / named.length < 0.4) L.push({lv: 'e', text: '打者の多くがダッチの選手に当てはまりません。相手チームのページを読んだ可能性があります。「1. 写真から下書き」でダッチのページの位置を指定して読み直してください。', path: null, id: 'h_page'});
   if (!L.length) L.push({lv: 'o', text: '食い違いは見つかりませんでした。'});
   return L;
 }
@@ -710,10 +715,24 @@ function renderAll() { renderInfo(); renderLine(); renderBatters(); renderPitche
 $('addB').onclick = () => { G.batters.push(blankBatter(G.batters.length)); renderBatters(); renderChecks(); snap(); };
 $('addP').onclick = () => { G.pitchers.push(blankPitcher()); renderPitchers(); renderChecks(); snap(); };
 
+
+/* 読み取りのヒント（先攻・後攻、ダッチのページの位置） */
+function hintText() {
+  const f = $('h_first').value, p = $('h_page').value, L = [];
+  if (f) L.push(`ダッチは${f === '1' ? '先攻' : '後攻'}です（確定している情報なので、この通りに dutchFirst を返し、line.us にダッチ、line.them に相手の得点を入れる）。`);
+  if (p) L.push(`ダッチの打者が書かれているのは、写真の${{left: '左側（または上側）', right: '右側（または下側）'}[p]}のページです。もう一方は相手チームのページなので、batters にはダッチのページの打者だけを入れ、投手成績は相手チームのページから数える。`);
+  if (!L.length) L.push('どちらのページがダッチかは、チーム名（Dutch・ダッチ・ﾀﾞｯﾁ・対〇〇の書き方）と、選手名が下の候補と一致するかで判断する。スコア欄の上の段が先攻。');
+  return '\n【この試合についての確かな情報】\n' + L.join('\n');
+}
+$('swapLine').onclick = () => {
+  const t = G.line.us; G.line.us = G.line.them; G.line.them = t;
+  G.info.first = G.info.first === '1' ? '0' : '1';
+  renderInfo(); renderLine(); renderChecks(); snap();
+};
 /* ===== 読み取り（Claude） ===== */
 const setSt = (t) => { $('readSt').textContent = t; };
 const PROMPT = (count, extra) => `あなたは野球の手書きスコアブックを読み取る記録係です。添付の画像のうち最初の${count}枚は、草野球チーム「ダッチ（Dutch）」の1試合分のスコアブック（日本式・早稲田式が多い）です。見開きで両チームのページが写っていることがあります。${extra.length ? `\n続く画像は細部を読むための拡大画像です：${extra.join('、')}。細かい記号は拡大画像で確かめ、page と box は必ず最初の${count}枚の画像を基準に答えてください。` : ''}
-
+${hintText()}
 読み取ってほしいもの：
 1. 試合情報：日付、大会名（回戦があれば含める）、対戦相手、球場、ダッチが先攻か後攻か。
 2. イニングごとの得点（ダッチと相手）。スコア欄がなければ打者欄の得点から数える。行われなかった裏の回は "X"。
@@ -759,6 +778,7 @@ async function readCurrent(sample, signal, quiet) {
   const txt = (res.text || '').replace(/^```(?:json)?\s*|\s*```$/g, '');
   const j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
   applyRead(j);
+  if ($('h_first').value) { G.info.first = $('h_first').value; renderInfo(); renderLine(); renderChecks(); }
   return j;
 }
 async function getSample() {
