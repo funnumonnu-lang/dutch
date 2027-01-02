@@ -514,7 +514,7 @@ function rotatedBlob(im, max = 2200) {
   const k = Math.min(1, max / Math.max(w, h));
   const sw = Math.round((r % 180 ? h : w) * k), sh = Math.round((r % 180 ? w : h) * k);
   const c = document.createElement('canvas'); c.width = sw; c.height = sh;
-  const x = c.getContext('2d'); x.translate(sw / 2, sh / 2); x.rotate(r * Math.PI / 180); x.drawImage(im.img, -w * k / 2, -h * k / 2);
+  const x = c.getContext('2d'); x.translate(sw / 2, sh / 2); x.rotate(r * Math.PI / 180); x.drawImage(im.img, -w * k / 2, -h * k / 2, w * k, h * k);
   return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.88));
 }
 
